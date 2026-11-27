@@ -1,0 +1,38 @@
+
+/* Google Font */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
+
+/* Tailwind CSS v4 */
+@import "tailwindcss";
+
+/* Qevora Design System */
+@theme {
+  /* Brand Colors */
+  --color-primary: #14213D;
+  --color-accent: #2DD4BF;
+
+  /* Background Colors */
+  --color-background: #F8FAFC;
+  --color-surface: #FFFFFF;
+
+  /* Text Colors */
+  --color-text-main: #1E293B;
+  --color-text-muted: #64748B;
+
+  /* Border Color */
+  --color-border: #E2E8F0;
+
+  /* Typography */
+  --font-sans: "Inter", sans-serif;
+}
+
+/* Global Styles */
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+#root {
+  min-height: 100vh;
+}
