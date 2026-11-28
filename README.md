@@ -250,7 +250,9 @@ Deployment still requires the appropriate project settings and environment varia
 
 ## Project Documentation
 
-For the detailed internal project specification and implementation baseline, see [QEVORA_PROJECT_BLUEPRINT.md](./QEVORA_PROJECT_BLUEPRINT.md).
+- [Qevora Founder & Developer Certificate](./docs/Qevora_Founder_Developer_Certificate.pdf)
+- [Qevora Project Documents](./docs/README.md)
+- [QEVORA_PROJECT_BLUEPRINT.md](./QEVORA_PROJECT_BLUEPRINT.md) — detailed internal project specification and implementation baseline.
 
 ## Contributing
 
