@@ -4,6 +4,7 @@ const cors = require("cors");
 require("dotenv").config();
 
 const connectDB = require("./config/db");
+
 const ticketRoutes = require("./routes/ticketRoutes");
 const authRoutes = require("./routes/authRoutes");
 
@@ -17,7 +18,7 @@ app.use(express.json());
 app.use("/api/tickets", ticketRoutes);
 app.use("/api/auth", authRoutes);
 
-// Test Route
+// Test route
 app.get("/", (req, res) => {
   res.status(200).json({
     success: true,
@@ -25,18 +26,11 @@ app.get("/", (req, res) => {
   });
 });
 
-// Start Server
+// Start server after database connection
 const startServer = async () => {
   try {
-    // Validate JWT Secret
-    if (!process.env.JWT_SECRET) {
-      throw new Error("JWT_SECRET is missing in .env");
-    }
-
-    // Connect to MongoDB
     await connectDB();
 
-    // Start Express Server
     const PORT = process.env.PORT || 5000;
 
     app.listen(PORT, () => {
@@ -44,7 +38,6 @@ const startServer = async () => {
     });
   } catch (error) {
     console.error("Server startup failed:", error.message);
-    process.exit(1);
   }
 };
 
