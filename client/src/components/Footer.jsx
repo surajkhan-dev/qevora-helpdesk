@@ -13,9 +13,18 @@ const Footer = () => {
           </p>
         </div>
 
-        <p className="text-sm text-text-muted">
-          &copy; {new Date().getFullYear()} Qevora Helpdesk. All rights reserved.
-        </p>
+        <div className="text-sm text-text-muted sm:text-right">
+          <p>
+            &copy; {new Date().getFullYear()} Qevora Helpdesk.
+            All rights reserved.
+          </p>
+          <p className="mt-1">
+            Built with care by{" "}
+            <span className="font-semibold text-primary">
+              Suraj Khan
+            </span>
+          </p>
+        </div>
       </div>
     </footer>
   );
