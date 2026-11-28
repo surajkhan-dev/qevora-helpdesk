@@ -1,36 +1,31 @@
 
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { getTickets, saveTickets } from "../services/ticketStorage";
+import { createTicket } from "../services/ticketService";
 
 const CreateTicket = () => {
   const navigate = useNavigate();
 
-  // FORM STATE
   const [subject, setSubject] = useState("");
   const [category, setCategory] = useState("");
-  const [priority, setPriority] = useState("low");
+  const [priority, setPriority] = useState("Low");
   const [description, setDescription] = useState("");
   const [errors, setErrors] = useState({});
   const [saveError, setSaveError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  // HANDLE FORM SUBMISSION
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
-    // REMOVE EXTRA SPACES
     const trimmedSubject = subject.trim();
     const trimmedDescription = description.trim();
 
-    // VALIDATE FORM DATA
     const newErrors = {};
 
     if (trimmedSubject.length < 5) {
-      newErrors.subject =
-        "Subject must contain at least 5 characters.";
+      newErrors.subject = "Subject must contain at least 5 characters.";
     } else if (trimmedSubject.length > 100) {
-      newErrors.subject =
-        "Subject cannot exceed 100 characters.";
+      newErrors.subject = "Subject cannot exceed 100 characters.";
     }
 
     if (trimmedDescription.length < 10) {
@@ -41,6 +36,10 @@ const CreateTicket = () => {
         "Description cannot exceed 1000 characters.";
     }
 
+    if (!category) {
+      newErrors.category = "Please select a category.";
+    }
+
     setErrors(newErrors);
     setSaveError("");
 
@@ -48,46 +47,32 @@ const CreateTicket = () => {
       return;
     }
 
-    // GENERATE TICKET DATA
-    const now = new Date().toISOString();
-
-    const newTicket = {
-      id: `TKD-${Date.now()}`,
+    const ticketData = {
       subject: trimmedSubject,
       category,
       priority,
       description: trimmedDescription,
-      status: "Open",
-      createdAt: now,
-      activity: [
-        {
-          id: Date.now(),
-          type: "created",
-          message: "Ticket created",
-          date: now,
-        },
-      ],
     };
 
-    // SAVE TICKET TO LOCAL STORAGE
-    const existingTickets = getTickets();
+    try {
+      setLoading(true);
 
-    const isSaved = saveTickets([...existingTickets, newTicket]);
+      await createTicket(ticketData);
 
-    if (!isSaved) {
-      setSaveError("Unable to save ticket. Please try again.");
-      return;
+      navigate("/dashboard");
+    } catch (error) {
+      setSaveError(
+        error.response?.data?.message ||
+          "Unable to create ticket. Please try again."
+      );
+    } finally {
+      setLoading(false);
     }
-
-    // REDIRECT TO DASHBOARD
-    navigate("/dashboard");
   };
 
   return (
     <main className="min-h-screen bg-background px-6 py-10">
       <div className="mx-auto max-w-2xl">
-
-        {/* PAGE HEADER */}
         <h1 className="text-3xl font-bold text-primary">
           Create a Ticket
         </h1>
@@ -96,18 +81,13 @@ const CreateTicket = () => {
           Describe your issue so our support team can help you.
         </p>
 
-        {/* TICKET FORM */}
         <form
           onSubmit={handleSubmit}
           className="mt-8 space-y-6 rounded-lg border border-border bg-white p-6"
         >
-
-          {/* SUBJECT FIELD */}
+          {/* SUBJECT */}
           <div>
-            <label
-              htmlFor="subject"
-              className="mb-2 block text-sm font-medium text-text-main"
-            >
+            <label htmlFor="subject" className="mb-2 block text-sm font-medium">
               Subject
             </label>
 
@@ -118,39 +98,19 @@ const CreateTicket = () => {
               minLength={5}
               maxLength={100}
               value={subject}
-              onChange={(e) => {
-                setSubject(e.target.value);
-                setErrors((prev) => ({
-                  ...prev,
-                  subject: "",
-                }));
-              }}
+              onChange={(e) => setSubject(e.target.value)}
               placeholder="Enter ticket subject"
-              className={`w-full rounded-md border px-4 py-3 outline-none focus:border-primary ${
-                errors.subject ? "border-red-500" : "border-border"
-              }`}
-              aria-invalid={Boolean(errors.subject)}
-              aria-describedby={
-                errors.subject ? "subject-error" : undefined
-              }
+              className="w-full rounded-md border border-border px-4 py-3 outline-none focus:border-primary"
             />
 
             {errors.subject && (
-              <p
-                id="subject-error"
-                className="mt-1 text-sm text-red-500"
-              >
-                {errors.subject}
-              </p>
+              <p className="mt-1 text-sm text-red-500">{errors.subject}</p>
             )}
           </div>
 
-          {/* CATEGORY FIELD */}
+          {/* CATEGORY */}
           <div>
-            <label
-              htmlFor="category"
-              className="mb-2 block text-sm font-medium text-text-main"
-            >
+            <label htmlFor="category" className="mb-2 block text-sm font-medium">
               Category
             </label>
 
@@ -162,19 +122,20 @@ const CreateTicket = () => {
               className="w-full rounded-md border border-border px-4 py-3 outline-none focus:border-primary"
             >
               <option value="">Select category</option>
-              <option value="technical">Technical Support</option>
-              <option value="billing">Billing</option>
-              <option value="account">Account Issues</option>
-              <option value="other">Other</option>
+              <option value="Technical Support">Technical Support</option>
+              <option value="Billing">Billing</option>
+              <option value="Account Issues">Account Issues</option>
+              <option value="Other">Other</option>
             </select>
+
+            {errors.category && (
+              <p className="mt-1 text-sm text-red-500">{errors.category}</p>
+            )}
           </div>
 
-          {/* PRIORITY FIELD */}
+          {/* PRIORITY */}
           <div>
-            <label
-              htmlFor="priority"
-              className="mb-2 block text-sm font-medium text-text-main"
-            >
+            <label htmlFor="priority" className="mb-2 block text-sm font-medium">
               Priority
             </label>
 
@@ -184,17 +145,17 @@ const CreateTicket = () => {
               onChange={(e) => setPriority(e.target.value)}
               className="w-full rounded-md border border-border px-4 py-3 outline-none focus:border-primary"
             >
-              <option value="low">Low</option>
-              <option value="medium">Medium</option>
-              <option value="high">High</option>
+              <option value="Low">Low</option>
+              <option value="Medium">Medium</option>
+              <option value="High">High</option>
             </select>
           </div>
 
-          {/* DESCRIPTION FIELD */}
+          {/* DESCRIPTION */}
           <div>
             <label
               htmlFor="description"
-              className="mb-2 block text-sm font-medium text-text-main"
+              className="mb-2 block text-sm font-medium"
             >
               Description
             </label>
@@ -206,41 +167,26 @@ const CreateTicket = () => {
               minLength={10}
               maxLength={1000}
               value={description}
-              onChange={(e) => {
-                setDescription(e.target.value);
-                setErrors((prev) => ({
-                  ...prev,
-                  description: "",
-                }));
-              }}
+              onChange={(e) => setDescription(e.target.value)}
               placeholder="Describe your issue..."
-              className={`w-full resize-none rounded-md border px-4 py-3 outline-none focus:border-primary ${
-                errors.description ? "border-red-500" : "border-border"
-              }`}
-              aria-invalid={Boolean(errors.description)}
-              aria-describedby={
-                errors.description ? "description-error" : undefined
-              }
+              className="w-full resize-none rounded-md border border-border px-4 py-3 outline-none focus:border-primary"
             />
 
             {errors.description && (
-              <p
-                id="description-error"
-                className="mt-1 text-sm text-red-500"
-              >
+              <p className="mt-1 text-sm text-red-500">
                 {errors.description}
               </p>
             )}
           </div>
 
-          {/* STORAGE ERROR */}
+          {/* API ERROR */}
           {saveError && (
             <p className="text-sm text-red-500" role="alert">
               {saveError}
             </p>
           )}
 
-          {/* FORM ACTIONS */}
+          {/* ACTIONS */}
           <div className="flex justify-end gap-4">
             <Link
               to="/dashboard"
@@ -251,12 +197,12 @@ const CreateTicket = () => {
 
             <button
               type="submit"
-              className="rounded-md bg-primary px-5 py-3 font-medium text-white hover:bg-primary/90"
+              disabled={loading}
+              className="rounded-md bg-primary px-5 py-3 font-medium text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              Submit Ticket
+              {loading ? "Creating..." : "Submit Ticket"}
             </button>
           </div>
-
         </form>
       </div>
     </main>

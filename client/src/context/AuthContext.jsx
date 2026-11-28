@@ -1,0 +1,108 @@
+
+import { createContext, useContext, useState, useEffect } from "react";
+import api from "../services/api";
+
+const AuthContext = createContext(null);
+
+export const AuthProvider = ({ children }) => {
+  const [user, setUser] = useState(null);
+  const [token, setToken] = useState(
+    localStorage.getItem("qevora_token")
+  );
+  const [loading, setLoading] = useState(true);
+
+  // Fetch logged-in user
+  useEffect(() => {
+    const fetchUser = async () => {
+      if (!token) {
+        setLoading(false);
+        return;
+      }
+
+      try {
+        const response = await api.get("/auth/me", {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+
+        setUser(response.data.data);
+      } catch (error) {
+        localStorage.removeItem("qevora_token");
+        setToken(null);
+        setUser(null);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchUser();
+  }, [token]);
+
+  // Login
+  const login = async (email, password) => {
+    const response = await api.post("/auth/login", {
+      email,
+      password,
+    });
+
+    const { token: newToken, data } = response.data;
+
+    localStorage.setItem("qevora_token", newToken);
+    setToken(newToken);
+    setUser(data);
+
+    return data;
+  };
+
+  // Register
+  const register = async (name, email, password) => {
+    const response = await api.post("/auth/register", {
+      name,
+      email,
+      password,
+    });
+
+    const { token: newToken, data } = response.data;
+
+    localStorage.setItem("qevora_token", newToken);
+    setToken(newToken);
+    setUser(data);
+
+    return data;
+  };
+
+  // Logout
+  const logout = () => {
+    localStorage.removeItem("qevora_token");
+    setToken(null);
+    setUser(null);
+  };
+
+  const value = {
+    user,
+    token,
+    loading,
+    login,
+    register,
+    logout,
+    isAuthenticated: Boolean(user && token),
+  };
+
+  return (
+    <AuthContext.Provider value={value}>
+      {children}
+    </AuthContext.Provider>
+  );
+};
+
+// Custom Auth Hook
+export const useAuth = () => {
+  const context = useContext(AuthContext);
+
+  if (!context) {
+    throw new Error("useAuth must be used within AuthProvider");
+  }
+
+  return context;
+};

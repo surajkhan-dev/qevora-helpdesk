@@ -1,90 +1,124 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { getTickets, saveTickets } from "../services/ticketStorage";
+import {
+  getTicketById,
+  updateTicket,
+} from "../services/ticketService";
 
 const EditTicket = () => {
   const { id } = useParams();
   const navigate = useNavigate();
 
-  // GET EXISTING TICKET
-  const tickets = getTickets();
-  const ticket = tickets.find((item) => item.id === id);
-
   // FORM STATE
-  const [subject, setSubject] = useState(ticket?.subject || "");
-  const [category, setCategory] = useState(ticket?.category || "");
-  const [priority, setPriority] = useState(ticket?.priority || "low");
-  const [description, setDescription] = useState(ticket?.description || "");
+  const [ticket, setTicket] = useState(null);
+  const [subject, setSubject] = useState("");
+  const [category, setCategory] = useState("");
+  const [priority, setPriority] = useState("Low");
+  const [description, setDescription] = useState("");
+
   const [errors, setErrors] = useState({});
   const [saveError, setSaveError] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+
+  // FETCH EXISTING TICKET
+  useEffect(() => {
+    const fetchTicket = async () => {
+      try {
+        setLoading(true);
+        setSaveError("");
+
+        const result = await getTicketById(id);
+        const existingTicket = result.data;
+
+        setTicket(existingTicket);
+        setSubject(existingTicket.subject || "");
+        setCategory(existingTicket.category || "");
+        setPriority(existingTicket.priority || "Low");
+        setDescription(existingTicket.description || "");
+      } catch (error) {
+        setSaveError(
+          error.response?.data?.message ||
+            "Unable to load ticket."
+        );
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchTicket();
+  }, [id]);
 
   // HANDLE TICKET UPDATE
-  const handleUpdate = (e) => {
+  const handleUpdate = async (e) => {
     e.preventDefault();
 
     const trimmedSubject = subject.trim();
     const trimmedDescription = description.trim();
 
-    // VALIDATE FORM DATA
     const newErrors = {};
 
     if (trimmedSubject.length < 5) {
-      newErrors.subject = "Subject must contain at least 5 characters.";
+      newErrors.subject =
+        "Subject must contain at least 5 characters.";
     } else if (trimmedSubject.length > 100) {
-      newErrors.subject = "Subject cannot exceed 100 characters.";
+      newErrors.subject =
+        "Subject cannot exceed 100 characters.";
     }
 
     if (trimmedDescription.length < 10) {
-      newErrors.description = "Description must contain at least 10 characters.";
+      newErrors.description =
+        "Description must contain at least 10 characters.";
     } else if (trimmedDescription.length > 1000) {
-      newErrors.description = "Description cannot exceed 1000 characters.";
+      newErrors.description =
+        "Description cannot exceed 1000 characters.";
+    }
+
+    if (!category) {
+      newErrors.category = "Please select a category.";
     }
 
     setErrors(newErrors);
+    setSaveError("");
 
     if (Object.keys(newErrors).length > 0) {
       return;
     }
 
-    // GENERATE UPDATED TICKET
-    const now = new Date().toISOString();
+    try {
+      setSaving(true);
 
-    const updatedTicket = {
-      ...ticket,
-      subject: trimmedSubject,
-      category,
-      priority,
-      description: trimmedDescription,
-      activity: [
-        ...(ticket.activity || []),
-        {
-          id: Date.now(),
-          type: "updated",
-          message: "Ticket details updated",
-          date: now,
-        },
-      ],
-    };
+      const updatedData = {
+        subject: trimmedSubject,
+        category,
+        priority,
+        description: trimmedDescription,
+      };
 
-    // UPDATE TICKET
-    const updatedTickets = tickets.map((item) =>
-      item.id === id ? updatedTicket : item
-    );
+      await updateTicket(ticket._id, updatedData);
 
-    // SAVE USING STORAGE HELPER
-    const isSaved = saveTickets(updatedTickets);
-
-    if (!isSaved) {
-      setSaveError("Unable to update ticket. Please try again.");
-      return;
+      navigate(`/ticket/${ticket._id}`);
+    } catch (error) {
+      setSaveError(
+        error.response?.data?.message ||
+          "Unable to update ticket. Please try again."
+      );
+    } finally {
+      setSaving(false);
     }
-
-    // REDIRECT TO TICKET DETAILS
-    navigate(`/ticket/${id}`);
   };
 
-  // HANDLE TICKET NOT FOUND
+  // LOADING STATE
+  if (loading) {
+    return (
+      <main className="min-h-screen bg-background px-6 py-10">
+        <p className="text-text-muted">Loading ticket...</p>
+      </main>
+    );
+  }
+
+  // NOT FOUND STATE
   if (!ticket) {
     return (
       <main className="min-h-screen bg-background px-6 py-10">
@@ -92,6 +126,8 @@ const EditTicket = () => {
           <h1 className="text-2xl font-bold text-primary">
             Ticket Not Found
           </h1>
+
+          <p className="mt-3 text-red-500">{saveError}</p>
 
           <Link
             to="/dashboard"
@@ -107,6 +143,7 @@ const EditTicket = () => {
   return (
     <main className="min-h-screen bg-background px-6 py-10">
       <div className="mx-auto max-w-2xl">
+
         {/* PAGE HEADER */}
         <h1 className="text-3xl font-bold text-primary">
           Edit Ticket
@@ -121,7 +158,8 @@ const EditTicket = () => {
           onSubmit={handleUpdate}
           className="mt-8 space-y-6 rounded-lg border border-border bg-white p-6"
         >
-          {/* SUBJECT FIELD */}
+
+          {/* SUBJECT */}
           <div>
             <label
               htmlFor="subject"
@@ -139,23 +177,22 @@ const EditTicket = () => {
               value={subject}
               onChange={(e) => {
                 setSubject(e.target.value);
-                setErrors((prev) => ({ ...prev, subject: "" }));
+                setErrors((prev) => ({
+                  ...prev,
+                  subject: "",
+                }));
               }}
-              className={`w-full rounded-md border px-4 py-3 outline-none focus:border-primary ${
-                errors.subject ? "border-red-500" : "border-border"
-              }`}
-              aria-invalid={Boolean(errors.subject)}
-              aria-describedby={errors.subject ? "subject-error" : undefined}
+              className="w-full rounded-md border border-border px-4 py-3 outline-none focus:border-primary"
             />
 
             {errors.subject && (
-              <p id="subject-error" className="mt-1 text-sm text-red-500">
+              <p className="mt-1 text-sm text-red-500">
                 {errors.subject}
               </p>
             )}
           </div>
 
-          {/* CATEGORY FIELD */}
+          {/* CATEGORY */}
           <div>
             <label
               htmlFor="category"
@@ -172,14 +209,20 @@ const EditTicket = () => {
               className="w-full rounded-md border border-border px-4 py-3 outline-none focus:border-primary"
             >
               <option value="">Select category</option>
-              <option value="technical">Technical Support</option>
-              <option value="billing">Billing</option>
-              <option value="account">Account Issues</option>
-              <option value="other">Other</option>
+              <option value="Technical Support">Technical Support</option>
+              <option value="Billing">Billing</option>
+              <option value="Account Issues">Account Issues</option>
+              <option value="Other">Other</option>
             </select>
+
+            {errors.category && (
+              <p className="mt-1 text-sm text-red-500">
+                {errors.category}
+              </p>
+            )}
           </div>
 
-          {/* PRIORITY FIELD */}
+          {/* PRIORITY */}
           <div>
             <label
               htmlFor="priority"
@@ -194,13 +237,13 @@ const EditTicket = () => {
               onChange={(e) => setPriority(e.target.value)}
               className="w-full rounded-md border border-border px-4 py-3 outline-none focus:border-primary"
             >
-              <option value="low">Low</option>
-              <option value="medium">Medium</option>
-              <option value="high">High</option>
+              <option value="Low">Low</option>
+              <option value="Medium">Medium</option>
+              <option value="High">High</option>
             </select>
           </div>
 
-          {/* DESCRIPTION FIELD */}
+          {/* DESCRIPTION */}
           <div>
             <label
               htmlFor="description"
@@ -218,19 +261,16 @@ const EditTicket = () => {
               value={description}
               onChange={(e) => {
                 setDescription(e.target.value);
-                setErrors((prev) => ({ ...prev, description: "" }));
+                setErrors((prev) => ({
+                  ...prev,
+                  description: "",
+                }));
               }}
-              className={`w-full resize-none rounded-md border px-4 py-3 outline-none focus:border-primary ${
-                errors.description ? "border-red-500" : "border-border"
-              }`}
-              aria-invalid={Boolean(errors.description)}
-              aria-describedby={
-                errors.description ? "description-error" : undefined
-              }
+              className="w-full resize-none rounded-md border border-border px-4 py-3 outline-none focus:border-primary"
             />
 
             {errors.description && (
-              <p id="description-error" className="mt-1 text-sm text-red-500">
+              <p className="mt-1 text-sm text-red-500">
                 {errors.description}
               </p>
             )}
@@ -254,9 +294,10 @@ const EditTicket = () => {
 
             <button
               type="submit"
-              className="rounded-md bg-primary px-5 py-3 font-medium text-white hover:bg-primary/90"
+              disabled={saving}
+              className="rounded-md bg-primary px-5 py-3 font-medium text-white hover:bg-primary/90 disabled:opacity-50"
             >
-              Save Changes
+              {saving ? "Saving..." : "Save Changes"}
             </button>
           </div>
         </form>

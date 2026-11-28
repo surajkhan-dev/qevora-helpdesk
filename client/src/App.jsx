@@ -1,4 +1,6 @@
-import { Route, Routes } from "react-router-dom";
+
+import { Route, Routes, Navigate, Outlet, useLocation } from "react-router-dom";
+
 import Home from "./pages/Home";
 import About from "./pages/About";
 import MainLayout from "./layouts/MainLayout";
@@ -9,20 +11,72 @@ import CreateTicket from "./pages/CreateTicket";
 import TicketDetails from "./pages/TicketDetails";
 import EditTicket from "./pages/EditTicket";
 
+import { useAuth } from "./context/AuthContext";
+
+// Protected Routes
+const ProtectedRoute = () => {
+  const { isAuthenticated, loading } = useAuth();
+  const location = useLocation();
+
+  if (loading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center">
+        <p className="text-primary font-medium">Loading...</p>
+      </div>
+    );
+  }
+
+  return isAuthenticated ? (
+    <Outlet />
+  ) : (
+    <Navigate to="/login" replace state={{ from: location }} />
+  );
+};
+
+// Guest Only Routes
+const GuestRoute = () => {
+  const { isAuthenticated, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center">
+        <p className="text-primary font-medium">Loading...</p>
+      </div>
+    );
+  }
+
+  return isAuthenticated ? <Navigate to="/dashboard" replace /> : <Outlet />;
+};
+
 const App = () => {
   return (
     <Routes>
       <Route element={<MainLayout />}>
+        {/* Public Routes */}
         <Route path="/" element={<Home />} />
         <Route path="/about" element={<About />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
-        <Route path="/dashboard" element={<Dashboard />} />
-        <Route path="/create-ticket" element={<CreateTicket />} />
-        <Route path="/ticket/:id" element={<TicketDetails />} />
+
+        {/* Guest Only Routes */}
+        <Route element={<GuestRoute />}>
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+        </Route>
+
+        {/* Protected Routes */}
+        <Route element={<ProtectedRoute />}>
+          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/create-ticket" element={<CreateTicket />} />
+          <Route path="/ticket/:id" element={<TicketDetails />} />
+        </Route>
       </Route>
+
+      {/* Protected Edit Route */}
+      <Route element={<ProtectedRoute />}>
+        <Route path="/ticket/:id/edit" element={<EditTicket />} />
+      </Route>
+
+      {/* 404 Route */}
       <Route path="*" element={<h1>404 - Page Not Found</h1>} />
-      <Route path="/ticket/:id/edit" element={<EditTicket />} />
     </Routes>
   );
 };

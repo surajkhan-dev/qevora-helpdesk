@@ -1,29 +1,45 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { Clock, CircleCheck, CircleDot, Pencil } from "lucide-react";
-import { getTickets, saveTickets } from "../services/ticketStorage";
+import { Clock, CircleCheck } from "lucide-react";
+import {
+  getTicketById,
+  updateTicket,
+  deleteTicket,
+} from "../services/ticketService";
 
 const TicketDetails = () => {
-  // ==========================================
-  // 1. TICKET DATA & STATE
-  // ==========================================
-
   const { id } = useParams();
   const navigate = useNavigate();
 
-  const [tickets, setTickets] = useState(() => getTickets());
+  const [ticket, setTicket] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
 
-  const [ticket, setTicket] = useState(() =>
-    tickets.find((item) => item.id === id),
-  );
+  // FETCH SINGLE TICKET FROM BACKEND
+  useEffect(() => {
+    const fetchTicket = async () => {
+      try {
+        setLoading(true);
+        setError("");
 
-  const [saveError, setSaveError] = useState("");
+        const result = await getTicketById(id);
+        setTicket(result.data);
+      } catch (err) {
+        setError(
+          err.response?.data?.message ||
+            "Unable to load ticket details."
+        );
+      } finally {
+        setLoading(false);
+      }
+    };
 
-  // ==========================================
-  // 2. DATE & TIME FORMATTER
-  // ==========================================
+    fetchTicket();
+  }, [id]);
 
+  // FORMAT DATE
   const formatDate = (date) => {
     if (!date) return "Date unavailable";
 
@@ -43,108 +59,105 @@ const TicketDetails = () => {
     });
   };
 
-  // ==========================================
-  // 3. UPDATE TICKET STATUS
-  // ==========================================
-
-  const handleStatusChange = (newStatus) => {
+  // UPDATE TICKET STATUS
+  const handleStatusChange = async (newStatus) => {
     if (!ticket || newStatus === ticket.status) return;
 
-    const now = new Date().toISOString();
+    try {
+      setSaving(true);
+      setError("");
 
-    const activity = {
-      id: Date.now(),
-      type: "status",
-      message: `Status changed from ${ticket.status} to ${newStatus}`,
-      date: now,
-    };
+      const result = await updateTicket(ticket._id, {
+        status: newStatus,
+      });
 
-    const updatedTicket = {
-      ...ticket,
-      status: newStatus,
-      activity: [...(ticket.activity || []), activity],
-    };
-
-    const updatedTickets = tickets.map((item) =>
-      item.id === id ? updatedTicket : item,
-    );
-
-    const isSaved = saveTickets(updatedTickets);
-
-    if (!isSaved) {
-      setSaveError("Unable to update ticket status. Please try again.");
-      return;
+      setTicket(result.data);
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+          "Unable to update ticket status."
+      );
+    } finally {
+      setSaving(false);
     }
-
-    setTickets(updatedTickets);
-    setTicket(updatedTicket);
-    setSaveError("");
   };
 
-  // ==========================================
-  // 4. DELETE TICKET
-  // ==========================================
-
-  const handleDelete = () => {
+  // DELETE TICKET
+  const handleDelete = async () => {
     const confirmDelete = window.confirm(
-      "Are you sure you want to delete this ticket?",
+      "Are you sure you want to delete this ticket?"
     );
 
     if (!confirmDelete) return;
 
-    const updatedTickets = tickets.filter((item) => item.id !== id);
+    try {
+      setSaving(true);
+      setError("");
 
-    const isSaved = saveTickets(updatedTickets);
+      await deleteTicket(ticket._id);
 
-    if (!isSaved) {
-      setSaveError("Unable to delete ticket. Please try again.");
-      return;
+      navigate("/dashboard");
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+          "Unable to delete ticket."
+      );
+      setSaving(false);
     }
-
-    setTickets(updatedTickets);
-    navigate("/dashboard");
   };
 
-  // ==========================================
-  // 5. HANDLE TICKET NOT FOUND
-  // ==========================================
-
-  if (!ticket) {
+  // LOADING STATE
+  if (loading) {
     return (
-      <main className="min-h-screen bg-white px-6 py-10">
-        <div className="mx-auto max-w-4xl">
-          <h1 className="text-2xl font-bold text-primary">
-            Ticket Not Found
-          </h1>
-
-          <Link
-            to="/dashboard"
-            className="mt-4 inline-block text-primary hover:underline"
-          >
-            Back to Dashboard
-          </Link>
-        </div>
+      <main className="min-h-screen bg-background px-6 py-10">
+        <p className="text-text-muted">
+          Loading ticket details...
+        </p>
       </main>
     );
   }
 
-  // ==========================================
-  // 6. PREPARE ACTIVITY HISTORY
-  // ==========================================
+  // ERROR / NOT FOUND STATE
+  if (error && !ticket) {
+    return (
+      <main className="min-h-screen bg-background px-6 py-10">
+        <h1 className="text-2xl font-bold text-primary">
+          Unable to Load Ticket
+        </h1>
 
-  const activities = [...(ticket.activity || [])]
-    .filter((activity) => activity.type !== "created")
-    .sort((a, b) => new Date(b.date) - new Date(a.date));
+        <p className="mt-3 text-red-500">{error}</p>
 
-  // ==========================================
-  // 7. RENDER TICKET DETAILS
-  // ==========================================
+        <Link
+          to="/dashboard"
+          className="mt-4 inline-block text-primary hover:underline"
+        >
+          Back to Dashboard
+        </Link>
+      </main>
+    );
+  }
+
+  if (!ticket) {
+    return (
+      <main className="min-h-screen bg-background px-6 py-10">
+        <h1 className="text-2xl font-bold text-primary">
+          Ticket Not Found
+        </h1>
+
+        <Link
+          to="/dashboard"
+          className="mt-4 inline-block text-primary hover:underline"
+        >
+          Back to Dashboard
+        </Link>
+      </main>
+    );
+  }
 
   return (
     <main className="min-h-screen bg-background px-6 py-10">
       <div className="mx-auto max-w-4xl">
 
-        {/* BACK TO DASHBOARD */}
         <Link
           to="/dashboard"
           className="text-sm font-medium text-primary hover:underline"
@@ -154,10 +167,12 @@ const TicketDetails = () => {
 
         <div className="mt-6 rounded-lg border border-border bg-white p-6">
 
-          {/* TICKET HEADER & STATUS */}
+          {/* TICKET HEADER */}
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div>
-              <p className="text-sm text-text-muted">{ticket.id}</p>
+              <p className="text-sm text-text-muted">
+                {ticket._id}
+              </p>
 
               <h1 className="mt-2 text-2xl font-bold text-primary">
                 {ticket.subject}
@@ -166,8 +181,11 @@ const TicketDetails = () => {
 
             <select
               value={ticket.status}
-              onChange={(e) => handleStatusChange(e.target.value)}
-              className="rounded-md border border-border bg-background px-4 py-2 text-sm font-medium"
+              disabled={saving}
+              onChange={(e) =>
+                handleStatusChange(e.target.value)
+              }
+              className="rounded-md border border-border bg-background px-4 py-2 text-sm font-medium disabled:opacity-50"
             >
               <option value="Open">Open</option>
               <option value="In Progress">In Progress</option>
@@ -175,31 +193,39 @@ const TicketDetails = () => {
             </select>
           </div>
 
-          {/* SAVE ERROR */}
-          {saveError && (
-            <p className="mt-4 text-sm text-red-500" role="alert">
-              {saveError}
+          {error && (
+            <p
+              className="mt-4 text-sm text-red-500"
+              role="alert"
+            >
+              {error}
             </p>
           )}
 
           {/* TICKET INFORMATION */}
           <div className="mt-8 grid gap-6 sm:grid-cols-2">
             <div>
-              <p className="text-sm text-text-muted">Category</p>
-              <p className="mt-1 font-medium capitalize text-text-main">
+              <p className="text-sm text-text-muted">
+                Category
+              </p>
+
+              <p className="mt-1 font-medium text-text-main">
                 {ticket.category}
               </p>
             </div>
 
             <div>
-              <p className="text-sm text-text-muted">Priority</p>
-              <p className="mt-1 font-medium capitalize text-text-main">
+              <p className="text-sm text-text-muted">
+                Priority
+              </p>
+
+              <p className="mt-1 font-medium text-text-main">
                 {ticket.priority}
               </p>
             </div>
           </div>
 
-          {/* TICKET DESCRIPTION */}
+          {/* DESCRIPTION */}
           <div className="mt-8 border-t border-border pt-6">
             <h2 className="text-lg font-semibold text-primary">
               Description
@@ -216,95 +242,48 @@ const TicketDetails = () => {
               Activity History
             </h2>
 
-            <div className="mt-6 space-y-6">
+            <div className="mt-6 flex gap-4">
+              <CircleCheck
+                className="mt-1 shrink-0 text-green-600"
+                size={20}
+              />
 
-              {/* TICKET CREATED EVENT */}
-              <div className="flex gap-4">
-                <CircleCheck
-                  className="mt-1 shrink-0 text-green-600"
-                  size={20}
-                />
-
-                <div>
-                  <p className="font-medium text-text-main">
-                    Ticket Created
-                  </p>
-
-                  <p className="mt-1 flex items-center gap-2 text-sm text-text-muted">
-                    <Clock size={14} />
-                    {formatDate(ticket.createdAt)}
-                  </p>
-                </div>
-              </div>
-
-              {/* OTHER ACTIVITY EVENTS */}
-              {activities.length === 0 && (
-                <p className="text-sm text-text-muted">
-                  No additional activity yet.
+              <div>
+                <p className="font-medium text-text-main">
+                  Ticket Created
                 </p>
-              )}
 
-              {activities.map((activity) => (
-                <div key={activity.id} className="flex gap-4">
-
-                  {/* ACTIVITY ICON */}
-                  {activity.type === "updated" ? (
-                    <Pencil
-                      className="mt-1 shrink-0 text-teal-600"
-                      size={20}
-                    />
-                  ) : (
-                    <CircleDot
-                      className="mt-1 shrink-0 text-amber-600"
-                      size={20}
-                    />
-                  )}
-
-                  <div>
-                    {/* ACTIVITY TYPE LABEL */}
-                    <span
-                      className={`text-xs font-semibold ${
-                        activity.type === "updated"
-                          ? "text-teal-600"
-                          : "text-amber-600"
-                      }`}
-                    >
-                      {activity.type === "updated"
-                        ? "TICKET UPDATED"
-                        : "STATUS CHANGED"}
-                    </span>
-
-                    {/* ACTIVITY MESSAGE */}
-                    <p className="mt-1 font-medium text-text-main">
-                      {activity.message}
-                    </p>
-
-                    {/* ACTIVITY DATE & TIME */}
-                    <p className="mt-1 flex items-center gap-2 text-sm text-text-muted">
-                      <Clock size={14} />
-                      {formatDate(activity.date)}
-                    </p>
-                  </div>
-                </div>
-              ))}
+                <p className="mt-1 flex items-center gap-2 text-sm text-text-muted">
+                  <Clock size={14} />
+                  {formatDate(ticket.createdAt)}
+                </p>
+              </div>
             </div>
+
+            <p className="mt-5 text-sm text-text-muted">
+              Additional activity history will be available
+              after we implement activity tracking in the backend.
+            </p>
           </div>
 
-          {/* EDIT & DELETE ACTIONS */}
-          <div className="mt-8 flex justify-end gap-4 border-t border-border pt-6">
+          {/* TICKET ACTIONS */}
+          <div className="mt-8 flex justify-end gap-3 border-t border-border pt-6">
+
             <Link
-              to={`/ticket/${ticket.id}/edit`}
-              className="rounded-md bg-primary px-5 py-3 font-medium text-white hover:bg-primary/90"
+              to={`/ticket/${ticket._id}/edit`}
+              className="rounded-md bg-primary px-5 py-3 font-medium text-white hover:opacity-90"
             >
               Edit Ticket
             </Link>
 
             <button
               onClick={handleDelete}
-              className="rounded-md bg-red-600 px-5 py-3 font-medium text-white hover:bg-red-700"
+              disabled={saving}
+              className="rounded-md bg-red-600 px-5 py-3 font-medium text-white hover:bg-red-700 disabled:opacity-50"
             >
-              Delete Ticket
+              {saving ? "Please wait..." : "Delete Ticket"}
             </button>
+
           </div>
 
         </div>
