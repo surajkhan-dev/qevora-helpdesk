@@ -1,7 +1,7 @@
 
 import {
   Ticket,
-  Users,
+  ListChecks,
   ChartNoAxesCombined,
   ArrowRight,
   CheckCircle2,
@@ -9,68 +9,68 @@ import {
   CircleDot,
   ShieldCheck,
   Plus,
-  Search,
   Headset,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 
+const features = [
+  {
+    icon: Ticket,
+    title: "Ticket Management",
+    description:
+      "Create, organize and manage customer support tickets from one centralized workspace.",
+  },
+  {
+    icon: ListChecks,
+    title: "Ticket Status Tracking",
+    description:
+      "Track every support request through Open, In Progress and Resolved statuses.",
+  },
+  {
+    icon: ChartNoAxesCombined,
+    title: "Support Overview",
+    description:
+      "Get a clear overview of support activities and keep your workflow organized.",
+  },
+];
+
+const sampleTickets = [
+  {
+    id: "QV-1024",
+    title: "Unable to access account",
+    status: "Open",
+    style: "bg-blue-50 text-blue-700",
+    icon: CircleDot,
+  },
+  {
+    id: "QV-1023",
+    title: "Password reset request",
+    status: "In Progress",
+    style: "bg-amber-50 text-amber-700",
+    icon: Clock3,
+  },
+  {
+    id: "QV-1022",
+    title: "Profile information update",
+    status: "Resolved",
+    style: "bg-emerald-50 text-emerald-700",
+    icon: CheckCircle2,
+  },
+];
+
 const Home = () => {
-  const features = [
-    {
-      icon: Ticket,
-      title: "Ticket Management",
-      description:
-        "Create, organize and manage customer support tickets from one centralized workspace.",
-    },
-    {
-      icon: Clock3,
-      title: "Status Tracking",
-      description:
-        "Track every support request through Open, In Progress and Resolved statuses.",
-    },
-    {
-      icon: ChartNoAxesCombined,
-      title: "Support Overview",
-      description:
-        "Get a clear overview of support activities and keep your workflow organized.",
-    },
-  ];
-
-  const tickets = [
-    {
-      id: "QV-1024",
-      title: "Unable to access account",
-      status: "Open",
-      style: "bg-blue-50 text-blue-700",
-      icon: CircleDot,
-    },
-    {
-      id: "QV-1023",
-      title: "Password reset request",
-      status: "In Progress",
-      style: "bg-amber-50 text-amber-700",
-      icon: Clock3,
-    },
-    {
-      id: "QV-1022",
-      title: "Profile information update",
-      status: "Resolved",
-      style: "bg-emerald-50 text-emerald-700",
-      icon: CheckCircle2,
-    },
-  ];
-
   return (
     <main className="overflow-hidden bg-background">
 
       {/* HERO SECTION */}
       <section className="relative px-6 py-20 md:py-28">
         <div className="pointer-events-none absolute -right-32 -top-24 h-96 w-96 rounded-full bg-accent/10 blur-3xl" />
+
         <div className="pointer-events-none absolute -bottom-32 -left-32 h-80 w-80 rounded-full bg-primary/5 blur-3xl" />
 
-        <div className="relative mx-auto grid max-w-6xl items-center gap-16 lg:grid-cols-2">
+        <div className="relative mx-auto grid max-w-6xl items-center gap-14 lg:grid-cols-2 lg:gap-16">
 
-          {/* HERO CONTENT */}
+          {/* Hero Content */}
           <div>
             <span className="inline-flex items-center gap-2 rounded-full border border-accent/30 bg-accent/10 px-4 py-2 text-xs font-bold uppercase tracking-widest text-primary">
               <span className="h-2 w-2 rounded-full bg-accent" />
@@ -93,7 +93,7 @@ const Home = () => {
             <div className="mt-9 flex flex-wrap gap-4">
               <Link
                 to="/register"
-                className="group inline-flex items-center gap-2 rounded-lg bg-primary px-7 py-3.5 font-semibold text-white shadow-lg shadow-primary/15 transition duration-200 hover:-translate-y-1 hover:bg-primary/90"
+                className="group inline-flex items-center gap-2 rounded-lg bg-primary px-7 py-3.5 font-semibold text-white shadow-lg shadow-primary/15 transition duration-200 hover:-translate-y-1 hover:bg-primary/90 hover:shadow-xl"
               >
                 Get Started
                 <ArrowRight
@@ -112,34 +112,35 @@ const Home = () => {
 
             <div className="mt-10 flex flex-wrap gap-x-6 gap-y-3 border-t border-border pt-7 text-sm text-text-muted">
               <span className="flex items-center gap-2">
-                <CheckCircle2 size={17} className="text-accent" />
+                <CheckCircle2 size={17} className="shrink-0 text-accent" />
                 Organized workflow
               </span>
+
               <span className="flex items-center gap-2">
-                <ShieldCheck size={17} className="text-accent" />
+                <ShieldCheck size={17} className="shrink-0 text-accent" />
                 Secure account access
               </span>
             </div>
           </div>
 
-          {/* DASHBOARD VISUAL */}
+          {/* Dashboard Preview */}
           <div className="relative mx-auto w-full max-w-xl">
-
             <div className="absolute -inset-5 rounded-[2rem] bg-gradient-to-br from-accent/20 via-transparent to-primary/10 blur-2xl" />
 
-            <div className="relative rounded-2xl border border-border bg-white p-5 shadow-2xl sm:p-7">
+            <div className="relative overflow-hidden rounded-2xl border border-border bg-white shadow-2xl">
 
-              {/* Dashboard Topbar */}
-              <div className="flex items-center justify-between border-b border-border pb-5">
+              {/* Dashboard Header */}
+              <div className="flex items-center justify-between border-b border-border px-5 py-4 sm:px-6">
                 <div className="flex items-center gap-3">
                   <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-white">
                     <Headset size={23} />
                   </div>
 
                   <div>
-                    <p className="text-xs font-medium text-text-muted">
+                    <p className="text-xs font-medium tracking-wide text-text-muted">
                       QEVORA WORKSPACE
                     </p>
+
                     <h2 className="mt-1 font-bold text-primary">
                       Support Dashboard
                     </h2>
@@ -151,108 +152,116 @@ const Home = () => {
                 </span>
               </div>
 
-              {/* Dashboard Heading */}
-              <div className="mt-6 flex items-center justify-between">
-                <div>
-                  <h3 className="font-bold text-primary">
-                    Ticket Overview
-                  </h3>
-                  <p className="mt-1 text-xs text-text-muted">
-                    Your support workspace at a glance
-                  </p>
+              <div className="p-5 sm:p-6">
+
+                {/* Dashboard Heading */}
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <h3 className="font-bold text-primary">
+                      Ticket Overview
+                    </h3>
+
+                    <p className="mt-1 text-xs text-text-muted">
+                      Your support workspace at a glance
+                    </p>
+                  </div>
+
+                  <div className="rounded-lg bg-primary p-2.5 text-white">
+                    <Plus size={19} />
+                  </div>
                 </div>
 
-                <div className="rounded-lg bg-primary p-2.5 text-white">
-                  <Plus size={19} />
-                </div>
-              </div>
+                {/* Status Cards */}
+                <div className="mt-5 grid grid-cols-3 gap-2 sm:gap-3">
+                  <div className="rounded-xl border border-border bg-background p-2.5 sm:p-3">
+                    <Ticket size={19} className="text-blue-600" />
+                    <p className="mt-3 text-xs font-semibold text-primary">
+                      Open
+                    </p>
+                    <p className="mt-1 text-[11px] text-text-muted">
+                      Requests
+                    </p>
+                  </div>
 
-              {/* Overview Cards */}
-              <div className="mt-5 grid grid-cols-3 gap-3">
-                <div className="rounded-xl border border-border bg-background p-3">
-                  <Ticket size={19} className="text-blue-600" />
-                  <p className="mt-3 text-xs font-semibold text-primary">
-                    Open
-                  </p>
-                  <p className="mt-1 text-xs text-text-muted">
-                    Requests
-                  </p>
-                </div>
+                  <div className="rounded-xl border border-border bg-background p-2.5 sm:p-3">
+                    <Clock3 size={19} className="text-amber-600" />
+                    <p className="mt-3 text-xs font-semibold text-primary">
+                      In Progress
+                    </p>
+                    <p className="mt-1 text-[11px] text-text-muted">
+                      Ongoing
+                    </p>
+                  </div>
 
-                <div className="rounded-xl border border-border bg-background p-3">
-                  <Clock3 size={19} className="text-amber-600" />
-                  <p className="mt-3 text-xs font-semibold text-primary">
-                    In Progress
-                  </p>
-                  <p className="mt-1 text-xs text-text-muted">
-                    Ongoing
-                  </p>
-                </div>
-
-                <div className="rounded-xl border border-border bg-background p-3">
-                  <CheckCircle2 size={19} className="text-emerald-600" />
-                  <p className="mt-3 text-xs font-semibold text-primary">
-                    Resolved
-                  </p>
-                  <p className="mt-1 text-xs text-text-muted">
-                    Completed
-                  </p>
-                </div>
-              </div>
-
-              {/* Recent Tickets */}
-              <div className="mt-7">
-                <div className="flex items-center justify-between">
-                  <h3 className="font-bold text-primary">
-                    Recent Tickets
-                  </h3>
-                  <span className="text-xs text-text-muted">
-                    Sample data
-                  </span>
+                  <div className="rounded-xl border border-border bg-background p-2.5 sm:p-3">
+                    <CheckCircle2 size={19} className="text-emerald-600" />
+                    <p className="mt-3 text-xs font-semibold text-primary">
+                      Resolved
+                    </p>
+                    <p className="mt-1 text-[11px] text-text-muted">
+                      Completed
+                    </p>
+                  </div>
                 </div>
 
-                <div className="mt-4 space-y-3">
-                  {tickets.map((ticket) => {
-                    const StatusIcon = ticket.icon;
+                {/* Recent Tickets */}
+                <div className="mt-7">
+                  <div className="flex items-center justify-between gap-3">
+                    <h3 className="font-bold text-primary">
+                      Recent Tickets
+                    </h3>
 
-                    return (
-                      <div
-                        key={ticket.id}
-                        className="flex items-center justify-between gap-3 rounded-xl border border-border p-3 transition hover:border-accent/50"
-                      >
-                        <div className="min-w-0">
-                          <p className="text-xs text-text-muted">
-                            #{ticket.id}
-                          </p>
-                          <p className="mt-1 truncate text-sm font-semibold text-primary">
-                            {ticket.title}
-                          </p>
-                        </div>
+                    <span className="rounded-full bg-background px-2.5 py-1 text-[11px] font-medium text-text-muted">
+                      Demo data
+                    </span>
+                  </div>
 
-                        <span
-                          className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1.5 text-xs font-medium ${ticket.style}`}
+                  <div className="mt-4 space-y-3">
+                    {sampleTickets.map((ticket) => {
+                      const StatusIcon = ticket.icon;
+
+                      return (
+                        <div
+                          key={ticket.id}
+                          className="flex items-center justify-between gap-2 rounded-xl border border-border p-3 transition-colors duration-200 hover:border-accent/50"
                         >
-                          <StatusIcon size={12} />
-                          {ticket.status}
-                        </span>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
+                          <div className="min-w-0">
+                            <p className="text-xs text-text-muted">
+                              #{ticket.id}
+                            </p>
 
-              {/* Dashboard Footer */}
-              <div className="mt-5 flex items-center gap-3 rounded-xl bg-primary p-4 text-white">
-                <div className="rounded-lg bg-white/10 p-2">
-                  <Search size={18} />
+                            <p className="mt-1 truncate text-sm font-semibold text-primary">
+                              {ticket.title}
+                            </p>
+                          </div>
+
+                          <span
+                            className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-1.5 text-[10px] font-semibold sm:px-2.5 sm:text-xs ${ticket.style}`}
+                          >
+                            <StatusIcon size={12} />
+                            {ticket.status}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
-                <div>
-                  <p className="text-sm font-semibold">
-                    Everything in one place
-                  </p>
-                  <p className="mt-1 text-xs text-white/65">
-                    A more organized support experience
-                  </p>
+
+                {/* Dashboard Footer */}
+                <div className="mt-5 flex items-center gap-3 rounded-xl bg-primary p-4 text-white">
+                  <div className="rounded-lg bg-white/10 p-2">
+                    <Headset size={18} />
+                  </div>
+
+                  <div>
+                    <p className="text-sm font-semibold">
+                      Everything in one place
+                    </p>
+
+                    <p className="mt-1 text-xs text-white/65">
+                      A more organized support experience
+                    </p>
+                  </div>
                 </div>
               </div>
             </div>
@@ -304,7 +313,7 @@ const Home = () => {
                     {feature.description}
                   </p>
 
-                  <div className="mt-6 flex items-center gap-2 text-sm font-semibold text-primary transition group-hover:text-accent">
+                  <div className="mt-6 flex items-center gap-2 text-sm font-semibold text-primary transition-colors group-hover:text-accent">
                     Built for better support
                     <ArrowRight size={16} />
                   </div>
@@ -342,6 +351,7 @@ const Home = () => {
               className="group inline-flex shrink-0 items-center gap-2 rounded-lg bg-accent px-7 py-3.5 font-semibold text-primary transition duration-200 hover:-translate-y-1 hover:bg-accent/90"
             >
               Create Account
+
               <ArrowRight
                 size={18}
                 className="transition-transform group-hover:translate-x-1"
@@ -350,7 +360,6 @@ const Home = () => {
           </div>
         </div>
       </section>
-
     </main>
   );
 };
