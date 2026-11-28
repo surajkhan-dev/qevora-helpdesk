@@ -14,6 +14,16 @@ Qevora Helpdesk brings user authentication and ticket management together in one
 
 The project is built with a React frontend and an Express REST API backed by MongoDB.
 
+## Project Founder & Developer
+
+**Suraj Khan** — Founder & Developer of Qevora Helpdesk.
+
+Qevora Helpdesk is an independently developed software project created and maintained under the repository owner's direction.
+
+- **Project:** Qevora Helpdesk
+- **Role:** Founder & Developer
+- **Source code:** [GitHub Repository](https://github.com/surajkhan-dev/qevora-helpdesk)
+
 ## Current Features
 
 - User registration and login.
