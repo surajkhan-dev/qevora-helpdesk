@@ -21,7 +21,7 @@ const Footer = () => {
           <p className="mt-1">
             Built with care by{" "}
             <span className="font-semibold text-primary">
-              Suraj Khan
+              SURAJ KHAN
             </span>
           </p>
         </div>
