@@ -1,7 +1,5 @@
-
 import {
   Ticket,
-  ListChecks,
   ChartNoAxesCombined,
   ArrowRight,
   CheckCircle2,
@@ -9,259 +7,255 @@ import {
   CircleDot,
   ShieldCheck,
   Plus,
+  Search,
   Headset,
+  Sparkles,
+  Layers,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 
-const features = [
+const FEATURES = [
   {
     icon: Ticket,
     title: "Ticket Management",
     description:
-      "Create, organize and manage customer support tickets from one centralized workspace.",
+      "Create, categorize, and manage incoming support requests from one clear, structured workspace.",
+    badgeStyle:
+      "bg-indigo-50 text-indigo-600 group-hover:bg-indigo-600 group-hover:text-white",
+    linkStyle: "text-indigo-600",
   },
   {
-    icon: ListChecks,
-    title: "Ticket Status Tracking",
+    icon: Layers,
+    title: "Status Tracking",
     description:
-      "Track every support request through Open, In Progress and Resolved statuses.",
+      "Follow every ticket seamlessly across Open, In Progress, and Resolved stages without losing context.",
+    badgeStyle:
+      "bg-amber-50 text-amber-600 group-hover:bg-amber-500 group-hover:text-white",
+    linkStyle: "text-amber-600",
   },
   {
     icon: ChartNoAxesCombined,
     title: "Support Overview",
     description:
-      "Get a clear overview of support activities and keep your workflow organized.",
+      "Spot bottlenecks early, monitor response flow, and keep daily operations predictable.",
+    badgeStyle:
+      "bg-emerald-50 text-emerald-600 group-hover:bg-emerald-600 group-hover:text-white",
+    linkStyle: "text-emerald-600",
   },
 ];
 
-const sampleTickets = [
+const SAMPLE_TICKETS = [
   {
     id: "QV-1024",
     title: "Unable to access account",
     status: "Open",
-    style: "bg-blue-50 text-blue-700",
+    badgeClass: "bg-sky-50 text-sky-700 ring-1 ring-sky-200/80",
     icon: CircleDot,
   },
   {
     id: "QV-1023",
     title: "Password reset request",
     status: "In Progress",
-    style: "bg-amber-50 text-amber-700",
+    badgeClass: "bg-amber-50 text-amber-700 ring-1 ring-amber-200/80",
     icon: Clock3,
   },
   {
     id: "QV-1022",
     title: "Profile information update",
     status: "Resolved",
-    style: "bg-emerald-50 text-emerald-700",
+    badgeClass: "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/80",
     icon: CheckCircle2,
   },
 ];
 
 const Home = () => {
   return (
-    <main className="overflow-hidden bg-background">
-
+    <main className="overflow-hidden bg-slate-50 text-slate-900">
       {/* HERO SECTION */}
-      <section className="relative px-6 py-20 md:py-28">
-        <div className="pointer-events-none absolute -right-32 -top-24 h-96 w-96 rounded-full bg-accent/10 blur-3xl" />
+      <section className="relative border-b border-slate-200/70 bg-gradient-to-b from-indigo-50/60 via-slate-50 to-white px-4 py-16 sm:px-6 md:py-24 lg:px-8">
+        <div className="pointer-events-none absolute -right-28 -top-24 h-96 w-96 rounded-full bg-indigo-200/30 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-28 -left-28 h-80 w-80 rounded-full bg-violet-200/25 blur-3xl" />
 
-        <div className="pointer-events-none absolute -bottom-32 -left-32 h-80 w-80 rounded-full bg-primary/5 blur-3xl" />
-
-        <div className="relative mx-auto grid max-w-6xl items-center gap-14 lg:grid-cols-2 lg:gap-16">
-
-          {/* Hero Content */}
+        <div className="relative mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-2 lg:gap-16">
+          {/* HERO CONTENT */}
           <div>
-            <span className="inline-flex items-center gap-2 rounded-full border border-accent/30 bg-accent/10 px-4 py-2 text-xs font-bold uppercase tracking-widest text-primary">
-              <span className="h-2 w-2 rounded-full bg-accent" />
-              Customer Support Management
+            <span className="inline-flex items-center gap-2 rounded-full border border-indigo-200/80 bg-white px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider text-indigo-700 shadow-2xs">
+              <Sparkles className="h-3.5 w-3.5 text-indigo-600" />
+              Customer Support Workspace
             </span>
 
-            <h1 className="mt-7 text-4xl font-bold leading-tight tracking-tight text-primary sm:text-5xl lg:text-6xl">
+            <h1 className="mt-6 text-4xl font-extrabold leading-[1.12] tracking-tight text-slate-900 sm:text-5xl lg:text-[3.4rem]">
               Better Support.
-              <span className="mt-2 block text-accent">
+              <span className="mt-1.5 block bg-gradient-to-r from-indigo-600 to-violet-600 bg-clip-text text-transparent">
                 Smarter Workflow.
               </span>
             </h1>
 
-            <p className="mt-6 max-w-xl text-base leading-8 text-text-muted sm:text-lg">
-              Manage customer requests, organize support tickets and
-              track every issue with Qevora — a simple and organized
-              helpdesk management platform.
+            <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">
+              Manage customer requests, organize support tickets, and track
+              every issue with Qevora — a clean, focused helpdesk platform built
+              for clarity and speed.
             </p>
 
-            <div className="mt-9 flex flex-wrap gap-4">
+            <div className="mt-8 flex flex-wrap items-center gap-3.5">
+              {/* Green Sign Up CTA */}
               <Link
                 to="/register"
-                className="group inline-flex items-center gap-2 rounded-lg bg-primary px-7 py-3.5 font-semibold text-white shadow-lg shadow-primary/15 transition duration-200 hover:-translate-y-1 hover:bg-primary/90 hover:shadow-xl"
+                className="group inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-6 py-3.5 text-sm font-semibold text-white shadow-sm shadow-emerald-600/25 transition-all duration-200 hover:bg-emerald-700 hover:shadow-md hover:shadow-emerald-600/30"
               >
-                Get Started
-                <ArrowRight
-                  size={18}
-                  className="transition-transform group-hover:translate-x-1"
-                />
+                <span>Sign Up Free</span>
+                <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
               </Link>
 
               <Link
                 to="/about"
-                className="inline-flex items-center justify-center rounded-lg border border-border bg-white px-7 py-3.5 font-semibold text-primary transition duration-200 hover:border-primary hover:bg-background"
+                className="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-6 py-3.5 text-sm font-semibold text-slate-700 transition-all duration-200 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
               >
                 Explore Qevora
               </Link>
             </div>
 
-            <div className="mt-10 flex flex-wrap gap-x-6 gap-y-3 border-t border-border pt-7 text-sm text-text-muted">
+            <div className="mt-9 flex flex-wrap gap-x-6 gap-y-3 border-t border-slate-200/80 pt-6 text-sm font-medium text-slate-600">
               <span className="flex items-center gap-2">
-                <CheckCircle2 size={17} className="shrink-0 text-accent" />
-                Organized workflow
+                <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                Structured ticket lifecycle
               </span>
-
               <span className="flex items-center gap-2">
-                <ShieldCheck size={17} className="shrink-0 text-accent" />
+                <ShieldCheck className="h-4 w-4 text-indigo-600" />
                 Secure account access
               </span>
             </div>
           </div>
 
-          {/* Dashboard Preview */}
+          {/* WORKSPACE PREVIEW CARD */}
           <div className="relative mx-auto w-full max-w-xl">
-            <div className="absolute -inset-5 rounded-[2rem] bg-gradient-to-br from-accent/20 via-transparent to-primary/10 blur-2xl" />
+            <div className="absolute -inset-4 rounded-[2rem] bg-gradient-to-tr from-indigo-500/10 via-violet-500/10 to-transparent blur-2xl" />
 
-            <div className="relative overflow-hidden rounded-2xl border border-border bg-white shadow-2xl">
-
-              {/* Dashboard Header */}
-              <div className="flex items-center justify-between border-b border-border px-5 py-4 sm:px-6">
+            <div className="relative rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xl shadow-slate-900/5 sm:p-7">
+              {/* Topbar */}
+              <div className="flex items-center justify-between border-b border-slate-100 pb-5">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-white">
-                    <Headset size={23} />
+                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm shadow-indigo-600/25">
+                    <Headset className="h-5 w-5" />
                   </div>
-
                   <div>
-                    <p className="text-xs font-medium tracking-wide text-text-muted">
-                      QEVORA WORKSPACE
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                      Qevora Workspace
                     </p>
-
-                    <h2 className="mt-1 font-bold text-primary">
+                    <h2 className="text-base font-bold text-slate-900">
                       Support Dashboard
                     </h2>
                   </div>
                 </div>
 
-                <span className="rounded-lg bg-accent/10 px-3 py-2 text-xs font-semibold text-primary">
-                  Preview
+                <span className="rounded-lg border border-indigo-100 bg-indigo-50/80 px-3 py-1 text-xs font-semibold text-indigo-700">
+                  Live Preview
                 </span>
               </div>
 
-              <div className="p-5 sm:p-6">
-
-                {/* Dashboard Heading */}
-                <div className="flex items-center justify-between gap-3">
-                  <div>
-                    <h3 className="font-bold text-primary">
-                      Ticket Overview
-                    </h3>
-
-                    <p className="mt-1 text-xs text-text-muted">
-                      Your support workspace at a glance
-                    </p>
-                  </div>
-
-                  <div className="rounded-lg bg-primary p-2.5 text-white">
-                    <Plus size={19} />
-                  </div>
+              {/* Section Header */}
+              <div className="mt-5 flex items-center justify-between">
+                <div>
+                  <h3 className="text-sm font-bold text-slate-900">
+                    Ticket Overview
+                  </h3>
+                  <p className="mt-0.5 text-xs text-slate-500">
+                    Your support queue at a glance
+                  </p>
                 </div>
 
-                {/* Status Cards */}
-                <div className="mt-5 grid grid-cols-3 gap-2 sm:gap-3">
-                  <div className="rounded-xl border border-border bg-background p-2.5 sm:p-3">
-                    <Ticket size={19} className="text-blue-600" />
-                    <p className="mt-3 text-xs font-semibold text-primary">
-                      Open
-                    </p>
-                    <p className="mt-1 text-[11px] text-text-muted">
-                      Requests
-                    </p>
-                  </div>
+                <Link
+                  to="/register"
+                  aria-label="Create new ticket"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-2xs transition hover:bg-emerald-700"
+                >
+                  <Plus className="h-4 w-4" />
+                </Link>
+              </div>
 
-                  <div className="rounded-xl border border-border bg-background p-2.5 sm:p-3">
-                    <Clock3 size={19} className="text-amber-600" />
-                    <p className="mt-3 text-xs font-semibold text-primary">
-                      In Progress
-                    </p>
-                    <p className="mt-1 text-[11px] text-text-muted">
-                      Ongoing
-                    </p>
-                  </div>
-
-                  <div className="rounded-xl border border-border bg-background p-2.5 sm:p-3">
-                    <CheckCircle2 size={19} className="text-emerald-600" />
-                    <p className="mt-3 text-xs font-semibold text-primary">
-                      Resolved
-                    </p>
-                    <p className="mt-1 text-[11px] text-text-muted">
-                      Completed
-                    </p>
-                  </div>
+              {/* Status Summary Tiles */}
+              <div className="mt-4 grid grid-cols-3 gap-3">
+                <div className="rounded-xl border border-slate-200/80 bg-slate-50/80 p-3">
+                  <CircleDot className="h-4 w-4 text-sky-600" />
+                  <p className="mt-2.5 text-xs font-bold text-slate-900">
+                    Open
+                  </p>
+                  <p className="mt-0.5 text-[11px] text-slate-500">
+                    New requests
+                  </p>
                 </div>
 
-                {/* Recent Tickets */}
-                <div className="mt-7">
-                  <div className="flex items-center justify-between gap-3">
-                    <h3 className="font-bold text-primary">
-                      Recent Tickets
-                    </h3>
+                <div className="rounded-xl border border-slate-200/80 bg-slate-50/80 p-3">
+                  <Clock3 className="h-4 w-4 text-amber-600" />
+                  <p className="mt-2.5 text-xs font-bold text-slate-900">
+                    In Progress
+                  </p>
+                  <p className="mt-0.5 text-[11px] text-slate-500">
+                    Active work
+                  </p>
+                </div>
 
-                    <span className="rounded-full bg-background px-2.5 py-1 text-[11px] font-medium text-text-muted">
-                      Demo data
-                    </span>
-                  </div>
+                <div className="rounded-xl border border-slate-200/80 bg-slate-50/80 p-3">
+                  <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                  <p className="mt-2.5 text-xs font-bold text-slate-900">
+                    Resolved
+                  </p>
+                  <p className="mt-0.5 text-[11px] text-slate-500">
+                    Closed items
+                  </p>
+                </div>
+              </div>
 
-                  <div className="mt-4 space-y-3">
-                    {sampleTickets.map((ticket) => {
-                      const StatusIcon = ticket.icon;
+              {/* Recent Tickets */}
+              <div className="mt-6">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-sm font-bold text-slate-900">
+                    Recent Tickets
+                  </h3>
+                  <span className="text-xs text-slate-400">Sample items</span>
+                </div>
 
-                      return (
-                        <div
-                          key={ticket.id}
-                          className="flex items-center justify-between gap-2 rounded-xl border border-border p-3 transition-colors duration-200 hover:border-accent/50"
-                        >
-                          <div className="min-w-0">
-                            <p className="text-xs text-text-muted">
-                              #{ticket.id}
-                            </p>
-
-                            <p className="mt-1 truncate text-sm font-semibold text-primary">
-                              {ticket.title}
-                            </p>
-                          </div>
-
-                          <span
-                            className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-1.5 text-[10px] font-semibold sm:px-2.5 sm:text-xs ${ticket.style}`}
-                          >
-                            <StatusIcon size={12} />
-                            {ticket.status}
-                          </span>
+                <div className="mt-3 space-y-2.5">
+                  {SAMPLE_TICKETS.map((ticket) => {
+                    const StatusIcon = ticket.icon;
+                    return (
+                      <div
+                        key={ticket.id}
+                        className="flex items-center justify-between gap-3 rounded-xl border border-slate-200/75 bg-white p-3 transition hover:border-indigo-200 hover:bg-slate-50/50"
+                      >
+                        <div className="min-w-0">
+                          <p className="text-[11px] font-medium text-slate-400">
+                            #{ticket.id}
+                          </p>
+                          <p className="mt-0.5 truncate text-sm font-semibold text-slate-800">
+                            {ticket.title}
+                          </p>
                         </div>
-                      );
-                    })}
-                  </div>
+
+                        <span
+                          className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ${ticket.badgeClass}`}
+                        >
+                          <StatusIcon className="h-3 w-3" />
+                          {ticket.status}
+                        </span>
+                      </div>
+                    );
+                  })}
                 </div>
+              </div>
 
-                {/* Dashboard Footer */}
-                <div className="mt-5 flex items-center gap-3 rounded-xl bg-primary p-4 text-white">
-                  <div className="rounded-lg bg-white/10 p-2">
-                    <Headset size={18} />
-                  </div>
-
-                  <div>
-                    <p className="text-sm font-semibold">
-                      Everything in one place
-                    </p>
-
-                    <p className="mt-1 text-xs text-white/65">
-                      A more organized support experience
-                    </p>
-                  </div>
+              {/* Footer Strip */}
+              <div className="mt-5 flex items-center gap-3 rounded-xl bg-slate-900 px-4 py-3.5 text-white">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/10 text-indigo-300">
+                  <Search className="h-4 w-4" />
+                </div>
+                <div>
+                  <p className="text-xs font-semibold sm:text-sm">
+                    Everything in one organized place
+                  </p>
+                  <p className="text-[11px] text-slate-400">
+                    Clear visibility from intake to resolution
+                  </p>
                 </div>
               </div>
             </div>
@@ -270,52 +264,54 @@ const Home = () => {
       </section>
 
       {/* FEATURES SECTION */}
-      <section className="border-t border-border bg-white px-6 py-20 md:py-24">
+      <section className="bg-white px-4 py-20 sm:px-6 md:py-24 lg:px-8">
         <div className="mx-auto max-w-6xl">
-
           <div className="mx-auto max-w-2xl text-center">
-            <span className="text-xs font-bold uppercase tracking-widest text-accent">
+            <span className="text-xs font-bold uppercase tracking-widest text-indigo-600">
               Platform Features
             </span>
 
-            <h2 className="mt-3 text-3xl font-bold tracking-tight text-primary sm:text-4xl">
+            <h2 className="mt-2.5 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
               Everything you need to manage support
             </h2>
 
-            <p className="mt-4 leading-7 text-text-muted">
-              Powerful essentials to keep customer support organized,
-              manageable and efficient.
+            <p className="mt-3.5 text-base leading-relaxed text-slate-600">
+              Practical essentials designed to keep customer support organized,
+              transparent, and easy to run.
             </p>
           </div>
 
           <div className="mt-14 grid gap-6 md:grid-cols-3">
-            {features.map((feature, index) => {
+            {FEATURES.map((feature, index) => {
               const Icon = feature.icon;
-
               return (
                 <article
                   key={feature.title}
-                  className="group rounded-2xl border border-border bg-white p-8 transition duration-300 hover:-translate-y-1 hover:border-accent/50 hover:shadow-xl hover:shadow-primary/5"
+                  className="group rounded-2xl border border-slate-200/80 bg-slate-50/40 p-7 transition-all duration-300 hover:-translate-y-1 hover:border-indigo-200 hover:bg-white hover:shadow-lg hover:shadow-slate-900/5"
                 >
-                  <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-accent/10 text-primary transition duration-300 group-hover:bg-primary group-hover:text-white">
-                    <Icon size={27} strokeWidth={1.8} />
+                  <div
+                    className={`flex h-12 w-12 items-center justify-center rounded-xl transition-colors duration-300 ${feature.badgeStyle}`}
+                  >
+                    <Icon className="h-5 w-5" strokeWidth={2} />
                   </div>
 
-                  <span className="mt-7 block text-xs font-bold tracking-widest text-text-muted">
+                  <span className="mt-6 block text-xs font-bold tracking-widest text-slate-400">
                     0{index + 1}
                   </span>
 
-                  <h3 className="mt-2 text-xl font-bold text-primary">
+                  <h3 className="mt-1.5 text-lg font-bold text-slate-900">
                     {feature.title}
                   </h3>
 
-                  <p className="mt-3 leading-7 text-text-muted">
+                  <p className="mt-2.5 text-sm leading-relaxed text-slate-600">
                     {feature.description}
                   </p>
 
-                  <div className="mt-6 flex items-center gap-2 text-sm font-semibold text-primary transition-colors group-hover:text-accent">
-                    Built for better support
-                    <ArrowRight size={16} />
+                  <div
+                    className={`mt-5 inline-flex items-center gap-1.5 text-xs font-semibold ${feature.linkStyle}`}
+                  >
+                    <span>Built for clarity</span>
+                    <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
                   </div>
                 </article>
               );
@@ -325,38 +321,45 @@ const Home = () => {
       </section>
 
       {/* CTA SECTION */}
-      <section className="bg-background px-6 py-20">
-        <div className="relative mx-auto max-w-6xl overflow-hidden rounded-3xl bg-primary px-8 py-14 sm:px-12 md:py-16">
-
-          <div className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-accent/20 blur-3xl" />
+      <section className="border-t border-slate-200/70 bg-slate-50 px-4 py-16 sm:px-6 md:py-20 lg:px-8">
+        <div className="relative mx-auto max-w-6xl overflow-hidden rounded-3xl bg-slate-900 px-6 py-12 shadow-lg sm:px-12 md:py-16">
+          <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-indigo-500/20 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-24 left-12 h-64 w-64 rounded-full bg-emerald-500/15 blur-3xl" />
 
           <div className="relative flex flex-col items-start justify-between gap-8 md:flex-row md:items-center">
             <div className="max-w-xl">
-              <span className="text-xs font-bold uppercase tracking-widest text-accent">
-                Get Started With Qevora
+              <span className="text-xs font-bold uppercase tracking-widest text-emerald-400">
+                Start With Qevora
               </span>
 
-              <h2 className="mt-3 text-3xl font-bold leading-tight text-white sm:text-4xl">
+              <h2 className="mt-2.5 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
                 Ready to make support simpler?
               </h2>
 
-              <p className="mt-4 leading-7 text-white/70">
-                Bring your support requests together and create a more
-                organized way to manage customer issues.
+              <p className="mt-3.5 text-sm leading-relaxed text-slate-300 sm:text-base">
+                Bring customer requests into one structured place and resolve
+                issues with confidence.
               </p>
             </div>
 
-            <Link
-              to="/register"
-              className="group inline-flex shrink-0 items-center gap-2 rounded-lg bg-accent px-7 py-3.5 font-semibold text-primary transition duration-200 hover:-translate-y-1 hover:bg-accent/90"
-            >
-              Create Account
+            <div className="flex flex-wrap items-center gap-3">
+              {/* Green Sign Up Button */}
+              <Link
+                to="/register"
+                className="group inline-flex shrink-0 items-center gap-2 rounded-xl bg-emerald-600 px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:bg-emerald-500"
+              >
+                <span>Sign Up</span>
+                <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+              </Link>
 
-              <ArrowRight
-                size={18}
-                className="transition-transform group-hover:translate-x-1"
-              />
-            </Link>
+              {/* Blue Login Button */}
+              <Link
+                to="/login"
+                className="inline-flex shrink-0 items-center justify-center rounded-xl bg-blue-600 px-5 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-500"
+              >
+                Login
+              </Link>
+            </div>
           </div>
         </div>
       </section>
