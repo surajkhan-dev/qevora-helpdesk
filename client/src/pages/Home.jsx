@@ -12,9 +12,9 @@ const Home = () => {
     },
     {
       icon: User,
-      title: "Ticket Status Tracking",
+      title: "Team Management",
       description:
-        "Track ticket progress across Open, In Progress and Resolved statuses from one centralized workspace.",
+        "Help support agents manage customer requests and collaborate more efficiently.",
     },
     {
       icon: BarChart3,
