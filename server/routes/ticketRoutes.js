@@ -1,4 +1,5 @@
 const express = require("express");
+const { protect } = require("../middleware/authMiddleware");
 
 const {
   createTicket,
@@ -11,18 +12,18 @@ const {
 const router = express.Router();
 
 // Create ticket
-router.post("/", createTicket);
+router.post("/", protect, createTicket);
 
 // Get all tickets
-router.get("/", getAllTickets);
+router.get("/", protect, getAllTickets);
 
 // Get ticket by ID
-router.get("/:id", getTicketById);
+router.get("/:id", protect, getTicketById);
 
 // Update ticket
-router.put("/:id", updateTicket);
+router.put("/:id", protect, updateTicket);
 
 // Delete ticket
-router.delete("/:id", deleteTicket);
+router.delete("/:id", protect, deleteTicket);
 
 module.exports = router;

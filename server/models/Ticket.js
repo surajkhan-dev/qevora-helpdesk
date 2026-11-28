@@ -30,6 +30,11 @@ const ticketSchema = new mongoose.Schema(
       maxlength: 1000,
     },
 
+    createdBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+    },
+
     status: {
       type: String,
       enum: ["Open", "In Progress", "Resolved"],
