@@ -11,6 +11,8 @@ import {
   ChevronRight,
   LifeBuoy,
   UserRound,
+  Mail,
+  Phone,
 } from "lucide-react";
 
 const Contact = () => {
@@ -237,8 +239,80 @@ const Contact = () => {
         </div>
       </section>
 
-      {/* HOW IT WORKS */}
+      {/* COMPANY CONTACT */}
       <section className="border-y border-slate-200 bg-white px-4 py-20 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-6xl">
+          <div className="mx-auto max-w-2xl text-center">
+            <span className="text-xs font-bold uppercase tracking-[0.2em] text-indigo-600">
+              Company Contact
+            </span>
+
+            <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+              Connect with Qevora
+            </h2>
+
+            <p className="mt-4 leading-7 text-slate-600">
+              Have a general inquiry? Find our company contact
+              information below.
+            </p>
+          </div>
+
+          <div className="mx-auto mt-12 grid max-w-3xl gap-6 md:grid-cols-2">
+
+            {/* EMAIL */}
+            <div className="rounded-2xl border border-slate-200 bg-slate-50 p-7 transition hover:border-indigo-200 hover:shadow-lg">
+              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-100 text-indigo-600">
+                <Mail size={23} />
+              </div>
+
+              <h3 className="mt-5 text-lg font-bold text-slate-900">
+                Email Support
+              </h3>
+
+              <p className="mt-2 text-sm text-slate-600">
+                For general company inquiries.
+              </p>
+
+              <a
+                href="mailto:support@qevora.example"
+                className="mt-4 inline-block break-all text-sm font-semibold text-indigo-600 hover:text-indigo-800"
+              >
+                support@qevora.example
+              </a>
+            </div>
+
+            {/* PHONE */}
+            <div className="rounded-2xl border border-slate-200 bg-slate-50 p-7 transition hover:border-violet-200 hover:shadow-lg">
+              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-violet-100 text-violet-600">
+                <Phone size={23} />
+              </div>
+
+              <h3 className="mt-5 text-lg font-bold text-slate-900">
+                Phone Support
+              </h3>
+
+              <p className="mt-2 text-sm text-slate-600">
+                For general company inquiries.
+              </p>
+
+              <a
+                href="tel:+910000000000"
+                className="mt-4 inline-block text-sm font-semibold text-violet-600 hover:text-violet-800"
+              >
+                +91 00000 00000
+              </a>
+            </div>
+          </div>
+
+          <p className="mt-6 text-center text-xs text-slate-400">
+            Demo contact information. Official contact channels
+            will be announced when available.
+          </p>
+        </div>
+      </section>
+
+      {/* HOW IT WORKS */}
+      <section className="border-b border-slate-200 bg-white px-4 py-20 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-6xl">
 
           <div className="mx-auto max-w-2xl text-center">
