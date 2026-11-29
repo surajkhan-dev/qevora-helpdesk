@@ -1,6 +1,11 @@
 
 const Ticket = require("../models/Ticket");
 
+// Escape special regex characters
+const escapeRegex = (value) => {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+};
+
 // Create a new ticket
 const createTicket = async (req, res) => {
   try {
@@ -28,19 +33,117 @@ const createTicket = async (req, res) => {
   }
 };
 
-// Get all tickets
+// Get all tickets with search, filters and pagination
 const getAllTickets = async (req, res) => {
   try {
+    const {
+      search,
+      status,
+      priority,
+      category,
+      page = 1,
+      limit = 10,
+    } = req.query;
+
+    const currentPage = Number(page);
+    const pageLimit = Number(limit);
+
+    if (
+      !Number.isInteger(currentPage) ||
+      !Number.isInteger(pageLimit) ||
+      currentPage < 1 ||
+      pageLimit < 1 ||
+      pageLimit > 100
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid page or limit. Limit must be between 1 and 100.",
+      });
+    }
+
     const filter =
       req.user.role === "admin"
         ? {}
         : { createdBy: req.user._id };
 
-    const tickets = await Ticket.find(filter).sort({ createdAt: -1 });
+    // Search by subject, description or category
+    if (search && search.trim()) {
+      const searchRegex = new RegExp(
+        escapeRegex(search.trim()),
+        "i"
+      );
+
+      filter.$or = [
+        { subject: searchRegex },
+        { description: searchRegex },
+        { category: searchRegex },
+      ];
+    }
+
+    // Status filter
+    if (status) {
+      const allowedStatuses = [
+        "Open",
+        "In Progress",
+        "Resolved",
+      ];
+
+      if (!allowedStatuses.includes(status)) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid ticket status.",
+        });
+      }
+
+      filter.status = status;
+    }
+
+    // Priority filter
+    if (priority) {
+      const allowedPriorities = [
+        "Low",
+        "Medium",
+        "High",
+      ];
+
+      if (!allowedPriorities.includes(priority)) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid ticket priority.",
+        });
+      }
+
+      filter.priority = priority;
+    }
+
+    // Category filter
+    if (category && category.trim()) {
+      filter.category = new RegExp(
+        `^${escapeRegex(category.trim())}$`,
+        "i"
+      );
+    }
+
+    const totalTickets = await Ticket.countDocuments(filter);
+
+    const tickets = await Ticket.find(filter)
+      .sort({ createdAt: -1 })
+      .skip((currentPage - 1) * pageLimit)
+      .limit(pageLimit);
+
+    const totalPages = Math.ceil(totalTickets / pageLimit);
 
     res.status(200).json({
       success: true,
       count: tickets.length,
+      pagination: {
+        totalTickets,
+        totalPages,
+        currentPage,
+        limit: pageLimit,
+        hasNextPage: currentPage < totalPages,
+        hasPrevPage: currentPage > 1 && totalPages > 0,
+      },
       data: tickets,
     });
   } catch (error) {
@@ -59,9 +162,9 @@ const getTicketById = async (req, res) => {
       req.user.role === "admin"
         ? { _id: req.params.id }
         : {
-          _id: req.params.id,
-          createdBy: req.user._id,
-        };
+            _id: req.params.id,
+            createdBy: req.user._id,
+          };
 
     const ticket = await Ticket.findOne(filter);
 
@@ -92,9 +195,9 @@ const updateTicket = async (req, res) => {
       req.user.role === "admin"
         ? { _id: req.params.id }
         : {
-          _id: req.params.id,
-          createdBy: req.user._id,
-        };
+            _id: req.params.id,
+            createdBy: req.user._id,
+          };
 
     const { subject, category, priority, description, status } = req.body;
 
@@ -154,9 +257,9 @@ const deleteTicket = async (req, res) => {
       req.user.role === "admin"
         ? { _id: req.params.id }
         : {
-          _id: req.params.id,
-          createdBy: req.user._id,
-        };
+            _id: req.params.id,
+            createdBy: req.user._id,
+          };
 
     const ticket = await Ticket.findOneAndDelete(filter);
 
