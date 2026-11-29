@@ -13,37 +13,40 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-// Connect to MongoDB before handling API requests
-let dbConnectionPromise;
-
-app.use(async (req, res, next) => {
-  try {
-    if (!dbConnectionPromise) {
-      dbConnectionPromise = connectDB();
-    }
-
-    await dbConnectionPromise;
-    next();
-  } catch (error) {
-    dbConnectionPromise = null;
-    console.error("Database connection error:", error.message);
-
-    res.status(500).json({
-      success: false,
-      message: "Database connection failed.",
-    });
-  }
-});
-
-app.use("/api/tickets", ticketRoutes);
-app.use("/api/auth", authRoutes);
-
+// Health check: does not depend on MongoDB
 app.get("/", (req, res) => {
   res.status(200).json({
     success: true,
     message: "Welcome to Qevora Helpdesk API",
   });
 });
+
+// MongoDB connection cache for serverless deployment
+let dbConnectionPromise;
+
+const ensureDBConnection = async (req, res, next) => {
+  try {
+    if (!dbConnectionPromise) {
+      dbConnectionPromise = connectDB().catch((error) => {
+        dbConnectionPromise = null;
+        throw error;
+      });
+    }
+
+    await dbConnectionPromise;
+    next();
+  } catch (error) {
+    console.error("Database connection error:", error.message);
+
+    return res.status(503).json({
+      success: false,
+      message: "Database connection unavailable. Please try again later.",
+    });
+  }
+};
+
+app.use("/api/tickets", ensureDBConnection, ticketRoutes);
+app.use("/api/auth", ensureDBConnection, authRoutes);
 
 // Export Express app for Vercel
 module.exports = app;
