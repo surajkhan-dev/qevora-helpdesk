@@ -32,6 +32,13 @@ const ALLOWED_CATEGORIES = [
   "Other",
 ];
 
+// Validation limits
+const SUBJECT_MIN_LENGTH = 5;
+const SUBJECT_MAX_LENGTH = 100;
+
+const DESCRIPTION_MIN_LENGTH = 10;
+const DESCRIPTION_MAX_LENGTH = 1000;
+
 // CREATE TICKET
 const createTicket = async (req, res) => {
   try {
@@ -49,28 +56,24 @@ const createTicket = async (req, res) => {
       });
     }
 
+    const cleanSubject = subject.trim();
+    const cleanCategory = category.trim();
+    const cleanDescription = description.trim();
+
     if (
-      !subject.trim() ||
-      !category.trim() ||
-      !description.trim()
+      cleanSubject.length < SUBJECT_MIN_LENGTH ||
+      cleanSubject.length > SUBJECT_MAX_LENGTH
     ) {
       return res.status(400).json({
         success: false,
-        message: "Ticket fields cannot be empty.",
+        message: "Subject must contain 5 to 100 characters.",
       });
     }
 
-    if (subject.trim().length > 150) {
+    if (!ALLOWED_CATEGORIES.includes(cleanCategory)) {
       return res.status(400).json({
         success: false,
-        message: "Subject cannot exceed 150 characters.",
-      });
-    }
-
-    if (description.trim().length > 5000) {
-      return res.status(400).json({
-        success: false,
-        message: "Description cannot exceed 5000 characters.",
+        message: "Invalid ticket category.",
       });
     }
 
@@ -81,18 +84,21 @@ const createTicket = async (req, res) => {
       });
     }
 
-    if (!ALLOWED_CATEGORIES.includes(category)) {
+    if (
+      cleanDescription.length < DESCRIPTION_MIN_LENGTH ||
+      cleanDescription.length > DESCRIPTION_MAX_LENGTH
+    ) {
       return res.status(400).json({
         success: false,
-        message: "Invalid ticket category.",
+        message: "Description must contain 10 to 1000 characters.",
       });
     }
 
     const ticket = await Ticket.create({
-      subject: subject.trim(),
-      category,
+      subject: cleanSubject,
+      category: cleanCategory,
       priority,
-      description: description.trim(),
+      description: cleanDescription,
       createdBy: req.user._id,
     });
 
@@ -144,11 +150,19 @@ const getAllTickets = async (req, res) => {
         ? {}
         : { createdBy: req.user._id };
 
+    // Search
     if (search !== undefined) {
       if (typeof search !== "string") {
         return res.status(400).json({
           success: false,
           message: "Invalid search query.",
+        });
+      }
+
+      if (search.trim().length > 100) {
+        return res.status(400).json({
+          success: false,
+          message: "Search query is too long.",
         });
       }
 
@@ -166,8 +180,12 @@ const getAllTickets = async (req, res) => {
       }
     }
 
+    // Status filter
     if (status) {
-      if (!ALLOWED_STATUSES.includes(status)) {
+      if (
+        typeof status !== "string" ||
+        !ALLOWED_STATUSES.includes(status)
+      ) {
         return res.status(400).json({
           success: false,
           message: "Invalid ticket status.",
@@ -177,8 +195,12 @@ const getAllTickets = async (req, res) => {
       filter.status = status;
     }
 
+    // Priority filter
     if (priority) {
-      if (!ALLOWED_PRIORITIES.includes(priority)) {
+      if (
+        typeof priority !== "string" ||
+        !ALLOWED_PRIORITIES.includes(priority)
+      ) {
         return res.status(400).json({
           success: false,
           message: "Invalid ticket priority.",
@@ -188,6 +210,7 @@ const getAllTickets = async (req, res) => {
       filter.priority = priority;
     }
 
+    // Category filter
     if (category) {
       if (typeof category !== "string") {
         return res.status(400).json({
@@ -196,16 +219,22 @@ const getAllTickets = async (req, res) => {
         });
       }
 
-      filter.category = new RegExp(
-        `^${escapeRegex(category.trim())}$`,
-        "i"
-      );
+      const cleanCategory = category.trim();
+
+      if (!ALLOWED_CATEGORIES.includes(cleanCategory)) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid ticket category.",
+        });
+      }
+
+      filter.category = cleanCategory;
     }
 
     const totalTickets = await Ticket.countDocuments(filter);
 
     const tickets = await Ticket.find(filter)
-      .sort({ createdAt: -1 })
+      .sort({ createdAt: -1, _id: -1 })
       .skip((currentPage - 1) * pageLimit)
       .limit(pageLimit);
 
@@ -298,28 +327,35 @@ const updateTicket = async (req, res) => {
     } = req.body;
 
     const isAdmin = req.user.role === "admin";
-
     const updateData = {};
 
     if (subject !== undefined) {
-      if (
-        typeof subject !== "string" ||
-        !subject.trim() ||
-        subject.trim().length > 150
-      ) {
+      if (typeof subject !== "string") {
         return res.status(400).json({
           success: false,
           message: "Invalid ticket subject.",
         });
       }
 
-      updateData.subject = subject.trim();
+      const cleanSubject = subject.trim();
+
+      if (
+        cleanSubject.length < SUBJECT_MIN_LENGTH ||
+        cleanSubject.length > SUBJECT_MAX_LENGTH
+      ) {
+        return res.status(400).json({
+          success: false,
+          message: "Subject must contain 5 to 100 characters.",
+        });
+      }
+
+      updateData.subject = cleanSubject;
     }
 
     if (category !== undefined) {
       if (
         typeof category !== "string" ||
-        !ALLOWED_CATEGORIES.includes(category)
+        !ALLOWED_CATEGORIES.includes(category.trim())
       ) {
         return res.status(400).json({
           success: false,
@@ -327,11 +363,14 @@ const updateTicket = async (req, res) => {
         });
       }
 
-      updateData.category = category;
+      updateData.category = category.trim();
     }
 
     if (priority !== undefined) {
-      if (!ALLOWED_PRIORITIES.includes(priority)) {
+      if (
+        typeof priority !== "string" ||
+        !ALLOWED_PRIORITIES.includes(priority)
+      ) {
         return res.status(400).json({
           success: false,
           message: "Invalid ticket priority.",
@@ -342,18 +381,26 @@ const updateTicket = async (req, res) => {
     }
 
     if (description !== undefined) {
-      if (
-        typeof description !== "string" ||
-        !description.trim() ||
-        description.trim().length > 5000
-      ) {
+      if (typeof description !== "string") {
         return res.status(400).json({
           success: false,
           message: "Invalid ticket description.",
         });
       }
 
-      updateData.description = description.trim();
+      const cleanDescription = description.trim();
+
+      if (
+        cleanDescription.length < DESCRIPTION_MIN_LENGTH ||
+        cleanDescription.length > DESCRIPTION_MAX_LENGTH
+      ) {
+        return res.status(400).json({
+          success: false,
+          message: "Description must contain 10 to 1000 characters.",
+        });
+      }
+
+      updateData.description = cleanDescription;
     }
 
     // Only admins can update ticket status
@@ -365,7 +412,10 @@ const updateTicket = async (req, res) => {
         });
       }
 
-      if (!ALLOWED_STATUSES.includes(status)) {
+      if (
+        typeof status !== "string" ||
+        !ALLOWED_STATUSES.includes(status)
+      ) {
         return res.status(400).json({
           success: false,
           message: "Invalid ticket status.",
