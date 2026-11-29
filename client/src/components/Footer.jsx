@@ -3,20 +3,27 @@ import {
   Sparkles,
   Home,
   Info,
-  LogIn,
-  UserPlus,
+  Ticket,
+  ChartNoAxesCombined,
+  Mail,
+  BriefcaseBusiness,
   ArrowUpRight,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 
 const Footer = () => {
+  const currentYear = new Date().getFullYear();
+
+  const linkStyle =
+    "inline-flex items-center gap-2 text-sm text-slate-600 transition-colors duration-200 hover:text-indigo-600";
+
   return (
     <footer className="border-t border-slate-200 bg-slate-50">
       <div className="mx-auto max-w-6xl px-6 py-12">
 
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
 
-          {/* Brand Section */}
+          {/* Brand */}
           <div>
             <Link
               to="/"
@@ -41,51 +48,57 @@ const Footer = () => {
             </h3>
 
             <div className="mt-4 flex flex-col gap-3">
-              <Link
-                to="/"
-                className="inline-flex items-center gap-2 text-sm text-slate-600 transition hover:text-indigo-600"
-              >
+              <Link to="/" className={linkStyle}>
                 <Home className="h-4 w-4" />
                 Home
-                <ArrowUpRight className="h-3.5 w-3.5" />
               </Link>
 
-              <Link
-                to="/about"
-                className="inline-flex items-center gap-2 text-sm text-slate-600 transition hover:text-indigo-600"
-              >
+              <Link to="/about" className={linkStyle}>
                 <Info className="h-4 w-4" />
-                About
-                <ArrowUpRight className="h-3.5 w-3.5" />
+                About Us
               </Link>
             </div>
           </div>
 
-          {/* Account Links */}
+          {/* Product */}
           <div>
             <h3 className="text-sm font-bold text-slate-900">
-              Get Started
+              Product
             </h3>
 
-            <p className="mt-4 text-sm leading-6 text-slate-600">
-              Access your account or create a new one to get started.
-            </p>
-
-            <div className="mt-4 flex flex-wrap gap-3">
-              <Link
-                to="/login"
-                className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-indigo-300 hover:text-indigo-600"
-              >
-                <LogIn className="h-4 w-4" />
-                Login
+            <div className="mt-4 flex flex-col gap-3">
+              <Link to="/#features" className={linkStyle}>
+                <Ticket className="h-4 w-4" />
+                Ticket Management
               </Link>
 
-              <Link
-                to="/register"
-                className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-700"
-              >
-                <UserPlus className="h-4 w-4" />
-                Sign Up
+              <Link to="/#features" className={linkStyle}>
+                <ChartNoAxesCombined className="h-4 w-4" />
+                Support Overview
+              </Link>
+            </div>
+          </div>
+
+          {/* Company */}
+          <div>
+            <h3 className="text-sm font-bold text-slate-900">
+              Company
+            </h3>
+
+            <div className="mt-4 flex flex-col gap-3">
+              <Link to="/contact" className={linkStyle}>
+                <Mail className="h-4 w-4" />
+                Contact Us
+              </Link>
+
+              <Link to="/careers" className={linkStyle}>
+                <BriefcaseBusiness className="h-4 w-4" />
+                Careers
+              </Link>
+
+              <Link to="/about" className={linkStyle}>
+                Learn More
+                <ArrowUpRight className="h-3.5 w-3.5" />
               </Link>
             </div>
           </div>
@@ -94,9 +107,9 @@ const Footer = () => {
 
         {/* Bottom Section */}
         <div className="mt-10 flex flex-col gap-3 border-t border-slate-200 pt-6 text-sm sm:flex-row sm:items-center sm:justify-between">
+
           <p className="text-slate-500">
-            © {new Date().getFullYear()} Qevora Helpdesk.
-            All rights reserved.
+            © {currentYear} Qevora Helpdesk. All rights reserved.
           </p>
 
           <p className="text-slate-500">
@@ -105,6 +118,7 @@ const Footer = () => {
               SURAJ KHAN
             </span>
           </p>
+
         </div>
 
       </div>
