@@ -5,6 +5,7 @@ import {
   X,
   Home,
   Info,
+  Headset,
   LogIn,
   UserPlus,
   ArrowRight,
@@ -14,6 +15,7 @@ import {
 const NAV_LINKS = [
   { label: "Home", to: "/", end: true, icon: Home },
   { label: "About", to: "/about", end: false, icon: Info },
+  { label: "Contact", to: "/contact", end: false, icon: Headset },
 ];
 
 const Navbar = () => {
