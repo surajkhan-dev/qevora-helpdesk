@@ -10,10 +10,11 @@ const authRoutes = require("./routes/authRoutes");
 
 const app = express();
 
+// Middleware
 app.use(cors());
 app.use(express.json());
 
-// Health check: does not depend on MongoDB
+// Health check (does not require MongoDB)
 app.get("/", (req, res) => {
   res.status(200).json({
     success: true,
@@ -21,8 +22,8 @@ app.get("/", (req, res) => {
   });
 });
 
-// MongoDB connection cache for serverless deployment
-let dbConnectionPromise;
+// MongoDB connection cache
+let dbConnectionPromise = null;
 
 const ensureDBConnection = async (req, res, next) => {
   try {
@@ -34,7 +35,7 @@ const ensureDBConnection = async (req, res, next) => {
     }
 
     await dbConnectionPromise;
-    next();
+    return next();
   } catch (error) {
     console.error("Database connection error:", error.message);
 
@@ -45,8 +46,18 @@ const ensureDBConnection = async (req, res, next) => {
   }
 };
 
+// API Routes
 app.use("/api/tickets", ensureDBConnection, ticketRoutes);
 app.use("/api/auth", ensureDBConnection, authRoutes);
+
+// Start server locally
+const PORT = process.env.PORT || 3001;
+
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`Qevora API running on port ${PORT}`);
+  });
+}
 
 // Export Express app for Vercel
 module.exports = app;
