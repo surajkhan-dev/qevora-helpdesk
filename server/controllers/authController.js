@@ -1,6 +1,8 @@
 
 const User = require("../models/User");
 const jwt = require("jsonwebtoken");
+const crypto = require("crypto");
+const { Resend } = require("resend");
 
 // Generate JWT Token
 const generateToken = (userId) => {
@@ -112,7 +114,6 @@ const loginUser = async (req, res) => {
 
     const normalizedEmail = email.trim().toLowerCase();
 
-    // Explicitly select password for comparison.
     const user = await User.findOne({
       email: normalizedEmail,
     }).select("+password");
@@ -147,6 +148,248 @@ const loginUser = async (req, res) => {
   }
 };
 
+// FORGOT PASSWORD
+const forgotPassword = async (req, res) => {
+  try {
+    const { email } = req.body;
+
+    if (
+      typeof email !== "string" ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Please provide a valid email address.",
+      });
+    }
+
+    const user = await User.findOne({
+      email: email.trim().toLowerCase(),
+    });
+
+    const responseMessage =
+      "If an account exists with this email, a password reset link will be sent.";
+
+    if (!user) {
+      return res.status(200).json({
+        success: true,
+        message: responseMessage,
+      });
+    }
+
+    if (!process.env.RESEND_API_KEY) {
+      console.error("RESEND_API_KEY is missing.");
+
+      return res.status(500).json({
+        success: false,
+        message: "Email service is not configured.",
+      });
+    }
+
+    // Generate secure reset token
+    const resetToken = crypto.randomBytes(32).toString("hex");
+
+    // Store only SHA-256 hash
+    user.resetPasswordToken = crypto
+      .createHash("sha256")
+      .update(resetToken)
+      .digest("hex");
+
+    // Token expires after 15 minutes
+    user.resetPasswordExpire = new Date(Date.now() + 15 * 60 * 1000);
+
+    await user.save({ validateBeforeSave: false });
+
+    const clientUrl = (
+      process.env.CLIENT_URL || "http://localhost:5173"
+    ).replace(/\/+$/, "");
+
+    const resetUrl = `${clientUrl}/reset-password/${resetToken}`;
+
+    try {
+      const resend = new Resend(process.env.RESEND_API_KEY);
+
+      const { data, error } = await resend.emails.send({
+        from: "Qevora Support <onboarding@resend.dev>",
+        to: [user.email],
+        subject: "Qevora - Password Reset Request",
+
+        text: `Hello ${user.name},
+
+You requested a password reset for your Qevora account.
+
+Use the following link to reset your password:
+
+${resetUrl}
+
+This link expires in 15 minutes.
+
+If you did not request this, please ignore this email.
+
+Qevora Helpdesk`,
+
+        html: `
+          <div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;padding:28px;color:#14213D;">
+            <h2 style="color:#14213D;">Reset Your Qevora Password</h2>
+
+            <p>Hello ${user.name},</p>
+
+            <p>We received a request to reset your Qevora account password.</p>
+
+            <p>Click the button below to choose a new password.</p>
+
+            <a href="${resetUrl}"
+              style="display:inline-block;padding:13px 22px;background:#14213D;color:white;text-decoration:none;border-radius:7px;font-weight:bold;">
+              Reset Password
+            </a>
+
+            <p style="margin-top:24px;">
+              This link expires in 15 minutes.
+            </p>
+
+            <p>If you did not request this, you can safely ignore this email.</p>
+
+            <p style="color:#64748b;font-size:12px;">Qevora Helpdesk</p>
+          </div>
+        `,
+      });
+
+      if (error) {
+        throw new Error(error.message || "Email delivery failed.");
+      }
+
+      console.log("Password reset email sent:", data?.id);
+    } catch (emailError) {
+      user.resetPasswordToken = undefined;
+      user.resetPasswordExpire = undefined;
+
+      await user.save({ validateBeforeSave: false });
+
+      console.error("Resend Email Error:", emailError);
+
+      return res.status(500).json({
+        success: false,
+        message: "Unable to send reset email. Please try again later.",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: responseMessage,
+    });
+  } catch (error) {
+    console.error("Forgot Password Error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to process password reset request.",
+    });
+  }
+};
+
+// RESET PASSWORD
+const resetPassword = async (req, res) => {
+  try {
+    const { token } = req.params;
+    const { password } = req.body;
+
+    if (!token || typeof token !== "string") {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid or expired reset link.",
+      });
+    }
+
+    if (typeof password !== "string" || password.length < 8) {
+      return res.status(400).json({
+        success: false,
+        message: "Password must contain at least 8 characters.",
+      });
+    }
+
+    const hashedToken = crypto
+      .createHash("sha256")
+      .update(token)
+      .digest("hex");
+
+    const user = await User.findOne({
+      resetPasswordToken: hashedToken,
+      resetPasswordExpire: { $gt: Date.now() },
+    }).select("+resetPasswordToken +resetPasswordExpire");
+
+    if (!user) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid or expired reset link.",
+      });
+    }
+
+    user.password = password;
+    user.resetPasswordToken = undefined;
+    user.resetPasswordExpire = undefined;
+
+    await user.save();
+
+    return res.status(200).json({
+      success: true,
+      message:
+        "Password reset successful. Please log in with your new password.",
+    });
+  } catch (error) {
+    console.error("Reset Password Error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to reset password. Please try again.",
+    });
+  }
+};
+
+// UPDATE USER PROFILE
+const updateProfile = async (req, res) => {
+  try {
+    const { name } = req.body;
+
+    if (typeof name !== "string" || !name.trim()) {
+      return res.status(400).json({
+        success: false,
+        message: "Please provide a valid name.",
+      });
+    }
+
+    const trimmedName = name.trim();
+
+    if (trimmedName.length < 2 || trimmedName.length > 50) {
+      return res.status(400).json({
+        success: false,
+        message: "Name must be between 2 and 50 characters.",
+      });
+    }
+
+    req.user.name = trimmedName;
+
+    await req.user.save();
+
+    return res.status(200).json({
+      success: true,
+      message: "Profile updated successfully.",
+      data: {
+        id: req.user._id,
+        name: req.user.name,
+        email: req.user.email,
+        role: req.user.role,
+      },
+    });
+  } catch (error) {
+    console.error("Update Profile Error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to update profile.",
+    });
+  }
+};
+
 // GET LOGGED-IN USER
 const getMe = async (req, res) => {
   return res.status(200).json({
@@ -164,5 +407,8 @@ const getMe = async (req, res) => {
 module.exports = {
   registerUser,
   loginUser,
+  forgotPassword,
+  resetPassword,
   getMe,
+  updateProfile,
 };

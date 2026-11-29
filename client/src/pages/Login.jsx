@@ -209,6 +209,13 @@ const Login = () => {
                   >
                     Password
                   </label>
+
+                  <Link
+                    to="/forgot-password"
+                    className="text-sm font-semibold text-teal-600 transition hover:text-teal-700 hover:underline"
+                  >
+                    Forgot Password?
+                  </Link>
                 </div>
 
                 <div className="relative">

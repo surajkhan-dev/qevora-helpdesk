@@ -1,20 +1,29 @@
 
-import { createContext, useContext, useState, useEffect } from "react";
+import {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+} from "react";
+
 import api from "../services/api";
 
 const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
+
   const [token, setToken] = useState(
     localStorage.getItem("qevora_token")
   );
+
   const [loading, setLoading] = useState(true);
 
   // Fetch logged-in user
   useEffect(() => {
     const fetchUser = async () => {
       if (!token) {
+        setUser(null);
         setLoading(false);
         return;
       }
@@ -72,6 +81,17 @@ export const AuthProvider = ({ children }) => {
     return data;
   };
 
+  // Update Profile
+  const updateProfile = async (profileData) => {
+    const response = await api.put("/auth/me", profileData);
+
+    const updatedUser = response.data.data;
+
+    setUser(updatedUser);
+
+    return updatedUser;
+  };
+
   // Logout
   const logout = () => {
     localStorage.removeItem("qevora_token");
@@ -85,6 +105,7 @@ export const AuthProvider = ({ children }) => {
     loading,
     login,
     register,
+    updateProfile,
     logout,
     isAuthenticated: Boolean(user && token),
   };

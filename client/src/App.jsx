@@ -1,15 +1,26 @@
 
-import { Route, Routes, Navigate, Outlet, useLocation } from "react-router-dom";
+import {
+  Route,
+  Routes,
+  Navigate,
+  Outlet,
+  useLocation,
+} from "react-router-dom";
 
 import Home from "./pages/Home";
 import About from "./pages/About";
 import MainLayout from "./layouts/MainLayout";
+
 import Login from "./pages/Login";
 import Register from "./pages/Register";
+import ForgotPassword from "./pages/ForgotPassword";
+import ResetPassword from "./pages/ResetPassword";
+
 import Dashboard from "./pages/Dashboard";
 import CreateTicket from "./pages/CreateTicket";
 import TicketDetails from "./pages/TicketDetails";
 import EditTicket from "./pages/EditTicket";
+import Profile from "./pages/Profile";
 
 import { useAuth } from "./context/AuthContext";
 
@@ -21,7 +32,7 @@ const ProtectedRoute = () => {
   if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center">
-        <p className="text-primary font-medium">Loading...</p>
+        <p className="font-medium text-primary">Loading...</p>
       </div>
     );
   }
@@ -40,12 +51,16 @@ const GuestRoute = () => {
   if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center">
-        <p className="text-primary font-medium">Loading...</p>
+        <p className="font-medium text-primary">Loading...</p>
       </div>
     );
   }
 
-  return isAuthenticated ? <Navigate to="/dashboard" replace /> : <Outlet />;
+  return isAuthenticated ? (
+    <Navigate to="/dashboard" replace />
+  ) : (
+    <Outlet />
+  );
 };
 
 const App = () => {
@@ -55,6 +70,17 @@ const App = () => {
         {/* Public Routes */}
         <Route path="/" element={<Home />} />
         <Route path="/about" element={<About />} />
+
+        {/* Password Recovery Routes */}
+        <Route
+          path="/forgot-password"
+          element={<ForgotPassword />}
+        />
+
+        <Route
+          path="/reset-password/:token"
+          element={<ResetPassword />}
+        />
 
         {/* Guest Only Routes */}
         <Route element={<GuestRoute />}>
@@ -67,6 +93,7 @@ const App = () => {
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/create-ticket" element={<CreateTicket />} />
           <Route path="/ticket/:id" element={<TicketDetails />} />
+          <Route path="/profile" element={<Profile />} />
         </Route>
       </Route>
 
@@ -76,7 +103,10 @@ const App = () => {
       </Route>
 
       {/* 404 Route */}
-      <Route path="*" element={<h1>404 - Page Not Found</h1>} />
+      <Route
+        path="*"
+        element={<h1>404 - Page Not Found</h1>}
+      />
     </Routes>
   );
 };
