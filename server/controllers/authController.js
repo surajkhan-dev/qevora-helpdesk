@@ -4,8 +4,17 @@ const jwt = require("jsonwebtoken");
 const crypto = require("crypto");
 const { Resend } = require("resend");
 
+// Check JWT configuration
+const validateJWTConfig = () => {
+  if (!process.env.JWT_SECRET) {
+    throw new Error("JWT_SECRET is missing in environment variables.");
+  }
+};
+
 // Generate JWT Token
 const generateToken = (userId) => {
+  validateJWTConfig();
+
   return jwt.sign(
     { id: userId },
     process.env.JWT_SECRET,
@@ -13,9 +22,26 @@ const generateToken = (userId) => {
   );
 };
 
+// Escape HTML content
+const escapeHTML = (value) => {
+  return String(value).replace(/[&<>"']/g, (char) => {
+    const entities = {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;",
+    };
+
+    return entities[char];
+  });
+};
+
 // REGISTER USER
 const registerUser = async (req, res) => {
   try {
+    validateJWTConfig();
+
     const { name, email, password } = req.body;
 
     if (!name || !email || !password) {
@@ -25,7 +51,10 @@ const registerUser = async (req, res) => {
       });
     }
 
-    if (typeof password !== "string" || password.length < 8) {
+    if (
+      typeof password !== "string" ||
+      password.length < 8
+    ) {
       return res.status(400).json({
         success: false,
         message: "Password must contain at least 8 characters.",
@@ -84,7 +113,7 @@ const registerUser = async (req, res) => {
       });
     }
 
-    console.error("Registration Error:", error);
+    console.error("Registration Error:", error.message);
 
     return res.status(500).json({
       success: false,
@@ -96,6 +125,8 @@ const registerUser = async (req, res) => {
 // LOGIN USER
 const loginUser = async (req, res) => {
   try {
+    validateJWTConfig();
+
     const { email, password } = req.body;
 
     if (!email || !password) {
@@ -105,7 +136,10 @@ const loginUser = async (req, res) => {
       });
     }
 
-    if (typeof email !== "string" || typeof password !== "string") {
+    if (
+      typeof email !== "string" ||
+      typeof password !== "string"
+    ) {
       return res.status(400).json({
         success: false,
         message: "Invalid email or password.",
@@ -139,7 +173,7 @@ const loginUser = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("Login Error:", error);
+    console.error("Login Error:", error.message);
 
     return res.status(500).json({
       success: false,
@@ -186,17 +220,16 @@ const forgotPassword = async (req, res) => {
       });
     }
 
-    // Generate secure reset token
     const resetToken = crypto.randomBytes(32).toString("hex");
 
-    // Store only SHA-256 hash
     user.resetPasswordToken = crypto
       .createHash("sha256")
       .update(resetToken)
       .digest("hex");
 
-    // Token expires after 15 minutes
-    user.resetPasswordExpire = new Date(Date.now() + 15 * 60 * 1000);
+    user.resetPasswordExpire = new Date(
+      Date.now() + 15 * 60 * 1000
+    );
 
     await user.save({ validateBeforeSave: false });
 
@@ -205,6 +238,7 @@ const forgotPassword = async (req, res) => {
     ).replace(/\/+$/, "");
 
     const resetUrl = `${clientUrl}/reset-password/${resetToken}`;
+    const safeName = escapeHTML(user.name);
 
     try {
       const resend = new Resend(process.env.RESEND_API_KEY);
@@ -232,7 +266,7 @@ Qevora Helpdesk`,
           <div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;padding:28px;color:#14213D;">
             <h2 style="color:#14213D;">Reset Your Qevora Password</h2>
 
-            <p>Hello ${user.name},</p>
+            <p>Hello ${safeName},</p>
 
             <p>We received a request to reset your Qevora account password.</p>
 
@@ -265,7 +299,7 @@ Qevora Helpdesk`,
 
       await user.save({ validateBeforeSave: false });
 
-      console.error("Resend Email Error:", emailError);
+      console.error("Resend Email Error:", emailError.message);
 
       return res.status(500).json({
         success: false,
@@ -278,7 +312,7 @@ Qevora Helpdesk`,
       message: responseMessage,
     });
   } catch (error) {
-    console.error("Forgot Password Error:", error);
+    console.error("Forgot Password Error:", error.message);
 
     return res.status(500).json({
       success: false,
@@ -300,7 +334,10 @@ const resetPassword = async (req, res) => {
       });
     }
 
-    if (typeof password !== "string" || password.length < 8) {
+    if (
+      typeof password !== "string" ||
+      password.length < 8
+    ) {
       return res.status(400).json({
         success: false,
         message: "Password must contain at least 8 characters.",
@@ -336,7 +373,7 @@ const resetPassword = async (req, res) => {
         "Password reset successful. Please log in with your new password.",
     });
   } catch (error) {
-    console.error("Reset Password Error:", error);
+    console.error("Reset Password Error:", error.message);
 
     return res.status(500).json({
       success: false,
@@ -381,7 +418,7 @@ const updateProfile = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("Update Profile Error:", error);
+    console.error("Update Profile Error:", error.message);
 
     return res.status(500).json({
       success: false,
