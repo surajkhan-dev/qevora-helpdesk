@@ -37,7 +37,7 @@ const Login = () => {
 
     try {
       setLoading(true);
-      await login(email.trim(), password);
+      await login(email.trim().toLowerCase(), password);
       navigate("/dashboard", { replace: true });
     } catch (err) {
       setError(

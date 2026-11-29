@@ -34,6 +34,14 @@ const Register = () => {
     e.preventDefault();
     setError("");
 
+    const trimmedName = name.trim();
+    const normalizedEmail = email.trim().toLowerCase();
+
+    if (trimmedName.length < 2) {
+      setError("Name must contain at least 2 characters.");
+      return;
+    }
+
     if (password.length < 8) {
       setError("Password must contain at least 8 characters.");
       return;
@@ -46,7 +54,9 @@ const Register = () => {
 
     try {
       setLoading(true);
-      await register(name.trim(), email.trim(), password);
+
+      await register(trimmedName, normalizedEmail, password);
+
       navigate("/dashboard", { replace: true });
     } catch (err) {
       setError(
@@ -74,7 +84,6 @@ const Register = () => {
           <div className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full border border-white/10" />
           <div className="pointer-events-none absolute -bottom-32 -left-24 h-80 w-80 rounded-full border-[35px] border-[#2DD4BF]/[0.07]" />
 
-          {/* Brand */}
           <div className="relative z-10 flex items-center gap-3">
             <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#2DD4BF] text-[#14213D] shadow-lg shadow-black/10">
               <Ticket size={25} />
@@ -85,7 +94,6 @@ const Register = () => {
             </span>
           </div>
 
-          {/* Introduction */}
           <div className="relative z-10 my-12">
             <span className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#2DD4BF]/20 bg-[#2DD4BF]/10 px-4 py-2 text-xs font-semibold tracking-wider text-[#2DD4BF]">
               <span className="h-2 w-2 rounded-full bg-[#2DD4BF]" />
@@ -104,8 +112,8 @@ const Register = () => {
               to manage support requests and stay organized.
             </p>
 
-            {/* Benefits */}
             <div className="mt-10 space-y-6">
+
               <div className="flex items-center gap-4">
                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.06] text-[#2DD4BF]">
                   <Zap size={20} />
@@ -141,6 +149,7 @@ const Register = () => {
                   </p>
                 </div>
               </div>
+
             </div>
           </div>
 
@@ -225,6 +234,8 @@ const Register = () => {
                     placeholder="Enter your full name"
                     autoComplete="name"
                     required
+                    minLength={2}
+                    maxLength={80}
                     className="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-3.5 pl-11 pr-4 text-sm text-slate-800 outline-none transition-all placeholder:text-slate-400 hover:border-slate-300 focus:border-[#2DD4BF] focus:bg-white focus:ring-4 focus:ring-[#2DD4BF]/10"
                   />
                 </div>
@@ -288,16 +299,10 @@ const Register = () => {
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    aria-label={
-                      showPassword ? "Hide password" : "Show password"
-                    }
+                    aria-label={showPassword ? "Hide password" : "Show password"}
                     className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 transition hover:text-[#14213D]"
                   >
-                    {showPassword ? (
-                      <EyeOff size={19} />
-                    ) : (
-                      <Eye size={19} />
-                    )}
+                    {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
                   </button>
                 </div>
 
@@ -334,13 +339,9 @@ const Register = () => {
 
                   <button
                     type="button"
-                    onClick={() =>
-                      setShowConfirmPassword(!showConfirmPassword)
-                    }
+                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                     aria-label={
-                      showConfirmPassword
-                        ? "Hide password"
-                        : "Show password"
+                      showConfirmPassword ? "Hide password" : "Show password"
                     }
                     className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 transition hover:text-[#14213D]"
                   >
