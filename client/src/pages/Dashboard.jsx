@@ -13,22 +13,23 @@ import {
   Ticket,
   ChevronLeft,
   ChevronRight,
-  LoaderCircle,
+  SlidersHorizontal,
 } from "lucide-react";
+
 import { getAllTickets } from "../services/ticketService";
 
 const PAGE_LIMIT = 5;
 
 const statusStyles = {
-  Open: "bg-blue-50 text-blue-700 ring-blue-200",
-  "In Progress": "bg-amber-50 text-amber-700 ring-amber-200",
-  Resolved: "bg-emerald-50 text-emerald-700 ring-emerald-200",
+  Open: "bg-blue-500/10 text-blue-600 ring-blue-500/20",
+  "In Progress": "bg-amber-500/10 text-amber-600 ring-amber-500/20",
+  Resolved: "bg-teal-500/10 text-teal-700 ring-teal-500/20",
 };
 
 const priorityStyles = {
-  Low: "bg-slate-100 text-slate-700",
-  Medium: "bg-orange-50 text-orange-700",
-  High: "bg-red-50 text-red-700",
+  Low: "bg-slate-100 text-slate-600",
+  Medium: "bg-orange-500/10 text-orange-600",
+  High: "bg-red-500/10 text-red-600",
 };
 
 const formatDate = (date) => {
@@ -70,7 +71,6 @@ const Dashboard = () => {
   const [error, setError] = useState("");
   const [refreshKey, setRefreshKey] = useState(0);
 
-  // Debounce search input
   useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedSearch(searchTerm.trim());
@@ -80,7 +80,6 @@ const Dashboard = () => {
     return () => clearTimeout(timer);
   }, [searchTerm]);
 
-  // Fetch dashboard statistics
   const fetchStats = useCallback(async () => {
     const [all, open, inProgress, resolved] = await Promise.all([
       getAllTickets({ limit: 1 }),
@@ -97,7 +96,6 @@ const Dashboard = () => {
     });
   }, []);
 
-  // Fetch tickets using backend search, filters and pagination
   const fetchTickets = useCallback(async () => {
     setLoading(true);
     setError("");
@@ -115,6 +113,7 @@ const Dashboard = () => {
       const result = await getAllTickets(params);
 
       setTickets(Array.isArray(result?.data) ? result.data : []);
+
       setPagination(
         result?.pagination || {
           totalTickets: 0,
@@ -135,15 +134,12 @@ const Dashboard = () => {
     }
   }, [currentPage, debouncedSearch, statusFilter, priorityFilter]);
 
-  // Load dashboard data
   useEffect(() => {
     fetchTickets();
   }, [fetchTickets, refreshKey]);
 
   useEffect(() => {
-    fetchStats().catch(() => {
-      // Statistics are supplementary; ticket list remains usable.
-    });
+    fetchStats().catch(() => {});
   }, [fetchStats, refreshKey]);
 
   const handleRefresh = () => {
@@ -169,8 +165,9 @@ const Dashboard = () => {
         return new Date(a.createdAt) - new Date(b.createdAt);
       }
 
+      const priorityOrder = { High: 3, Medium: 2, Low: 1 };
+
       if (sortOption === "priority-high") {
-        const priorityOrder = { High: 3, Medium: 2, Low: 1 };
         return (
           (priorityOrder[b.priority] || 0) -
           (priorityOrder[a.priority] || 0)
@@ -178,7 +175,6 @@ const Dashboard = () => {
       }
 
       if (sortOption === "priority-low") {
-        const priorityOrder = { High: 3, Medium: 2, Low: 1 };
         return (
           (priorityOrder[a.priority] || 0) -
           (priorityOrder[b.priority] || 0)
@@ -195,50 +191,52 @@ const Dashboard = () => {
     {
       title: "Total Tickets",
       value: stats.total,
+      description: "All support requests",
       icon: Ticket,
-      iconStyle: "bg-indigo-50 text-indigo-600",
-      description: "All your support tickets",
+      iconStyle: "bg-primary/10 text-primary",
     },
     {
       title: "Open Tickets",
       value: stats.open,
-      icon: AlertCircle,
-      iconStyle: "bg-blue-50 text-blue-600",
       description: "Waiting for attention",
+      icon: AlertCircle,
+      iconStyle: "bg-blue-500/10 text-blue-600",
     },
     {
       title: "In Progress",
       value: stats.inProgress,
-      icon: Clock,
-      iconStyle: "bg-amber-50 text-amber-600",
       description: "Currently being handled",
+      icon: Clock,
+      iconStyle: "bg-amber-500/10 text-amber-600",
     },
     {
       title: "Resolved",
       value: stats.resolved,
-      icon: CheckCircle2,
-      iconStyle: "bg-emerald-50 text-emerald-600",
       description: "Successfully completed",
+      icon: CheckCircle2,
+      iconStyle: "bg-teal-500/10 text-teal-700",
     },
   ];
 
   const hasActiveFilters =
-    searchTerm || statusFilter || priorityFilter;
+    Boolean(searchTerm || statusFilter || priorityFilter);
 
   return (
-    <main className="min-h-screen bg-slate-50 px-4 py-8 sm:px-6 lg:px-8">
+    <main className="min-h-screen bg-background px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
       <div className="mx-auto max-w-7xl space-y-8">
 
-        {/* Header */}
-        <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        {/* Dashboard Header */}
+        <section className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
           <div>
-            <p className="mb-2 text-sm font-semibold uppercase tracking-wider text-teal-600">
-              Workspace
+            <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-teal-600">
+              Workspace Overview
             </p>
-            <h1 className="text-3xl font-bold tracking-tight text-slate-900">
+
+            <h1 className="text-3xl font-bold tracking-tight text-primary sm:text-4xl">
               Dashboard
             </h1>
-            <p className="mt-2 text-sm text-slate-500">
+
+            <p className="mt-2 text-sm text-muted-foreground sm:text-base">
               Manage and track all your support tickets in one place.
             </p>
           </div>
@@ -248,7 +246,7 @@ const Dashboard = () => {
               type="button"
               onClick={handleRefresh}
               disabled={loading}
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-100 disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-4 py-3 text-sm font-semibold text-primary shadow-sm transition hover:bg-muted disabled:opacity-50"
             >
               <RefreshCw
                 size={16}
@@ -259,7 +257,7 @@ const Dashboard = () => {
 
             <Link
               to="/create-ticket"
-              className="inline-flex items-center gap-2 rounded-xl bg-teal-500 px-4 py-2.5 text-sm font-semibold text-slate-950 shadow-sm transition hover:bg-teal-400"
+              className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-primary/90 hover:shadow-md"
             >
               <Plus size={17} />
               Create Ticket
@@ -275,56 +273,60 @@ const Dashboard = () => {
             return (
               <div
                 key={card.title}
-                className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md"
+                className="group rounded-2xl border border-border bg-card p-5 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-md sm:p-6"
               >
-                <div className="flex items-start justify-between">
+                <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="text-sm font-medium text-slate-500">
+                    <p className="text-sm font-medium text-muted-foreground">
                       {card.title}
                     </p>
-                    <p className="mt-3 text-3xl font-bold text-slate-900">
+
+                    <p className="mt-3 text-3xl font-bold tracking-tight text-primary">
                       {card.value}
                     </p>
                   </div>
 
-                  <div className={`rounded-xl p-3 ${card.iconStyle}`}>
+                  <div className={`rounded-xl p-3 transition-transform duration-200 group-hover:scale-105 ${card.iconStyle}`}>
                     <Icon size={22} />
                   </div>
                 </div>
 
-                <p className="mt-4 text-xs text-slate-400">
-                  {card.description}
-                </p>
+                <div className="mt-5 border-t border-border pt-4">
+                  <p className="text-xs text-muted-foreground">
+                    {card.description}
+                  </p>
+                </div>
               </div>
             );
           })}
         </section>
 
-        {/* Ticket Section */}
-        <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        {/* Ticket Management */}
+        <section className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
 
-          {/* Section Header */}
-          <div className="flex flex-col justify-between gap-3 border-b border-slate-100 px-5 py-5 sm:flex-row sm:items-center">
+          {/* Section Heading */}
+          <div className="flex flex-col justify-between gap-3 border-b border-border px-5 py-5 sm:flex-row sm:items-center sm:px-6">
             <div>
-              <h2 className="text-lg font-bold text-slate-900">
+              <h2 className="text-lg font-bold text-primary">
                 Support Tickets
               </h2>
-              <p className="mt-1 text-sm text-slate-500">
-                View, search and manage your tickets.
+
+              <p className="mt-1 text-sm text-muted-foreground">
+                View, search and manage your support requests.
               </p>
             </div>
 
-            <span className="w-fit rounded-full bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-600">
+            <span className="w-fit rounded-full border border-border bg-background px-3 py-1.5 text-xs font-semibold text-muted-foreground">
               {pagination.totalTickets} Tickets Found
             </span>
           </div>
 
           {/* Search and Filters */}
-          <div className="space-y-4 border-b border-slate-100 p-5">
+          <div className="space-y-4 border-b border-border p-5 sm:p-6">
             <div className="relative">
               <Search
                 size={18}
-                className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
+                className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground"
               />
 
               <input
@@ -334,19 +336,24 @@ const Dashboard = () => {
                   setSearchTerm(e.target.value);
                   setCurrentPage(1);
                 }}
-                placeholder="Search by subject, description, category..."
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 py-3 pl-11 pr-4 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-teal-400 focus:bg-white focus:ring-4 focus:ring-teal-50"
+                placeholder="Search tickets by subject, description or category..."
+                className="w-full rounded-xl border border-border bg-background py-3.5 pl-11 pr-4 text-sm text-foreground outline-none transition placeholder:text-muted-foreground focus:border-teal-500 focus:ring-4 focus:ring-teal-500/10"
               />
             </div>
 
-            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                <SlidersHorizontal size={15} />
+                Filters
+              </div>
+
               <select
                 value={statusFilter}
                 onChange={(e) => {
                   setStatusFilter(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-700 outline-none focus:border-teal-400"
+                className="min-w-36 rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-500/10"
               >
                 <option value="">All Statuses</option>
                 <option value="Open">Open</option>
@@ -360,7 +367,7 @@ const Dashboard = () => {
                   setPriorityFilter(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-700 outline-none focus:border-teal-400"
+                className="min-w-36 rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-500/10"
               >
                 <option value="">All Priorities</option>
                 <option value="Low">Low</option>
@@ -371,7 +378,7 @@ const Dashboard = () => {
               <select
                 value={sortOption}
                 onChange={(e) => setSortOption(e.target.value)}
-                className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-700 outline-none focus:border-teal-400"
+                className="min-w-40 rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-500/10"
               >
                 <option value="newest">Newest First</option>
                 <option value="oldest">Oldest First</option>
@@ -383,7 +390,7 @@ const Dashboard = () => {
                 <button
                   type="button"
                   onClick={handleResetFilters}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-red-600 transition hover:bg-red-50"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold text-red-600 transition hover:bg-red-500/10"
                 >
                   <FilterX size={16} />
                   Reset Filters
@@ -392,31 +399,37 @@ const Dashboard = () => {
             </div>
           </div>
 
-          {/* Loading */}
+          {/* Loading State */}
           {loading && (
             <div className="space-y-4 p-6">
               {[1, 2, 3, 4].map((item) => (
                 <div
                   key={item}
-                  className="h-16 animate-pulse rounded-xl bg-slate-100"
+                  className="h-16 animate-pulse rounded-xl bg-muted"
                 />
               ))}
             </div>
           )}
 
-          {/* Error */}
+          {/* Error State */}
           {!loading && error && (
-            <div className="flex flex-col items-center px-5 py-14 text-center">
-              <AlertCircle size={40} className="text-red-500" />
-              <h3 className="mt-4 font-semibold text-slate-900">
+            <div className="flex flex-col items-center px-5 py-16 text-center">
+              <div className="rounded-2xl bg-red-500/10 p-4 text-red-600">
+                <AlertCircle size={32} />
+              </div>
+
+              <h3 className="mt-4 font-bold text-primary">
                 Something went wrong
               </h3>
-              <p className="mt-2 text-sm text-slate-500">{error}</p>
+
+              <p className="mt-2 max-w-md text-sm text-muted-foreground">
+                {error}
+              </p>
 
               <button
                 type="button"
                 onClick={handleRefresh}
-                className="mt-5 rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-700"
+                className="mt-5 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-white transition hover:bg-primary/90"
               >
                 Try Again
               </button>
@@ -426,15 +439,15 @@ const Dashboard = () => {
           {/* Empty State */}
           {!loading && !error && sortedTickets.length === 0 && (
             <div className="flex flex-col items-center px-5 py-16 text-center">
-              <div className="rounded-2xl bg-slate-100 p-4 text-slate-400">
-                <Ticket size={32} />
+              <div className="rounded-2xl bg-muted p-5 text-muted-foreground">
+                <Ticket size={34} />
               </div>
 
-              <h3 className="mt-5 text-lg font-bold text-slate-900">
+              <h3 className="mt-5 text-lg font-bold text-primary">
                 No tickets found
               </h3>
 
-              <p className="mt-2 max-w-sm text-sm text-slate-500">
+              <p className="mt-2 max-w-sm text-sm leading-6 text-muted-foreground">
                 {hasActiveFilters
                   ? "Try changing your search or filters to find tickets."
                   : "You haven't created any support tickets yet."}
@@ -451,7 +464,7 @@ const Dashboard = () => {
               ) : (
                 <Link
                   to="/create-ticket"
-                  className="mt-5 inline-flex items-center gap-2 rounded-xl bg-teal-500 px-5 py-2.5 text-sm font-semibold text-slate-950 hover:bg-teal-400"
+                  className="mt-5 inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-white transition hover:bg-primary/90"
                 >
                   <Plus size={16} />
                   Create your first ticket
@@ -465,43 +478,54 @@ const Dashboard = () => {
             <>
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[850px] text-left">
-                  <thead className="bg-slate-50 text-xs uppercase tracking-wider text-slate-500">
+                  <thead className="border-b border-border bg-muted/50">
                     <tr>
-                      <th className="px-6 py-4 font-semibold">Ticket</th>
-                      <th className="px-6 py-4 font-semibold">Category</th>
-                      <th className="px-6 py-4 font-semibold">Priority</th>
-                      <th className="px-6 py-4 font-semibold">Status</th>
-                      <th className="px-6 py-4 font-semibold">Created</th>
-                      <th className="px-6 py-4 text-right font-semibold">
+                      <th className="px-6 py-4 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                        Ticket
+                      </th>
+                      <th className="px-6 py-4 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                        Category
+                      </th>
+                      <th className="px-6 py-4 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                        Priority
+                      </th>
+                      <th className="px-6 py-4 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                        Status
+                      </th>
+                      <th className="px-6 py-4 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                        Created
+                      </th>
+                      <th className="px-6 py-4 text-right text-xs font-bold uppercase tracking-wider text-muted-foreground">
                         Action
                       </th>
                     </tr>
                   </thead>
 
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-border">
                     {sortedTickets.map((ticket) => (
                       <tr
                         key={ticket._id}
-                        className="transition hover:bg-slate-50"
+                        className="transition-colors hover:bg-muted/40"
                       >
                         <td className="px-6 py-5">
-                          <p className="max-w-xs truncate text-sm font-semibold text-slate-900">
+                          <p className="max-w-xs truncate text-sm font-semibold text-primary">
                             {ticket.subject}
                           </p>
-                          <p className="mt-1 text-xs text-slate-400">
+
+                          <p className="mt-1 text-xs text-muted-foreground">
                             ID: {ticket._id?.slice(-8).toUpperCase()}
                           </p>
                         </td>
 
-                        <td className="px-6 py-5 text-sm text-slate-600">
+                        <td className="px-6 py-5 text-sm text-muted-foreground">
                           {ticket.category || "—"}
                         </td>
 
                         <td className="px-6 py-5">
                           <span
-                            className={`rounded-full px-3 py-1.5 text-xs font-semibold ${
+                            className={`inline-flex rounded-full px-3 py-1.5 text-xs font-semibold ${
                               priorityStyles[ticket.priority] ||
-                              "bg-slate-100 text-slate-600"
+                              "bg-muted text-muted-foreground"
                             }`}
                           >
                             {ticket.priority || "Medium"}
@@ -510,23 +534,23 @@ const Dashboard = () => {
 
                         <td className="px-6 py-5">
                           <span
-                            className={`rounded-full px-3 py-1.5 text-xs font-semibold ring-1 ring-inset ${
+                            className={`inline-flex rounded-full px-3 py-1.5 text-xs font-semibold ring-1 ring-inset ${
                               statusStyles[ticket.status] ||
-                              "bg-slate-100 text-slate-600 ring-slate-200"
+                              "bg-muted text-muted-foreground ring-border"
                             }`}
                           >
                             {ticket.status || "Open"}
                           </span>
                         </td>
 
-                        <td className="px-6 py-5 text-sm text-slate-500">
+                        <td className="whitespace-nowrap px-6 py-5 text-sm text-muted-foreground">
                           {formatDate(ticket.createdAt)}
                         </td>
 
                         <td className="px-6 py-5 text-right">
                           <Link
                             to={`/ticket/${ticket._id}`}
-                            className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-teal-700 transition hover:bg-teal-50"
+                            className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-teal-700 transition hover:bg-teal-500/10"
                           >
                             View
                             <ArrowRight size={15} />
@@ -539,17 +563,17 @@ const Dashboard = () => {
               </div>
 
               {/* Pagination */}
-              <div className="flex flex-col justify-between gap-4 border-t border-slate-100 px-5 py-4 sm:flex-row sm:items-center">
-                <p className="text-sm text-slate-500">
+              <div className="flex flex-col justify-between gap-4 border-t border-border px-5 py-5 sm:flex-row sm:items-center sm:px-6">
+                <p className="text-sm text-muted-foreground">
                   Showing page{" "}
-                  <span className="font-semibold text-slate-800">
+                  <span className="font-semibold text-primary">
                     {pagination.currentPage || currentPage}
                   </span>{" "}
                   of{" "}
-                  <span className="font-semibold text-slate-800">
+                  <span className="font-semibold text-primary">
                     {pagination.totalPages || 1}
-                  </span>
-                  {" "}({pagination.totalTickets || 0} total tickets)
+                  </span>{" "}
+                  ({pagination.totalTickets || 0} total tickets)
                 </p>
 
                 <div className="flex items-center gap-2">
@@ -559,7 +583,7 @@ const Dashboard = () => {
                     onClick={() =>
                       setCurrentPage((page) => Math.max(1, page - 1))
                     }
-                    className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                    className="inline-flex items-center gap-1 rounded-xl border border-border px-4 py-2.5 text-sm font-semibold text-primary transition hover:bg-muted disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     <ChevronLeft size={16} />
                     Previous
@@ -569,7 +593,7 @@ const Dashboard = () => {
                     type="button"
                     disabled={!pagination.hasNextPage || loading}
                     onClick={() => setCurrentPage((page) => page + 1)}
-                    className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                    className="inline-flex items-center gap-1 rounded-xl border border-border px-4 py-2.5 text-sm font-semibold text-primary transition hover:bg-muted disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     Next
                     <ChevronRight size={16} />
