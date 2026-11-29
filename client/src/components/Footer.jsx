@@ -7,7 +7,6 @@ import {
   ChartNoAxesCombined,
   Mail,
   BriefcaseBusiness,
-  ArrowUpRight,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 
@@ -20,9 +19,7 @@ const Footer = () => {
   return (
     <footer className="border-t border-slate-200 bg-slate-50">
       <div className="mx-auto max-w-6xl px-6 py-12">
-
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
-
           {/* Brand */}
           <div>
             <Link
@@ -95,19 +92,12 @@ const Footer = () => {
                 <BriefcaseBusiness className="h-4 w-4" />
                 Careers
               </Link>
-
-              <Link to="/about" className={linkStyle}>
-                Learn More
-                <ArrowUpRight className="h-3.5 w-3.5" />
-              </Link>
             </div>
           </div>
-
         </div>
 
         {/* Bottom Section */}
         <div className="mt-10 flex flex-col gap-3 border-t border-slate-200 pt-6 text-sm sm:flex-row sm:items-center sm:justify-between">
-
           <p className="text-slate-500">
             © {currentYear} Qevora Helpdesk. All rights reserved.
           </p>
@@ -118,9 +108,7 @@ const Footer = () => {
               SURAJ KHAN
             </span>
           </p>
-
         </div>
-
       </div>
     </footer>
   );
