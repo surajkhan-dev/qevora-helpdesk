@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -121,12 +120,12 @@ const Dashboard = () => {
           currentPage: 1,
           hasNextPage: false,
           hasPrevPage: false,
-        }
+        },
       );
     } catch (err) {
       setError(
         err.response?.data?.message ||
-          "Unable to load tickets. Please try again."
+          "Unable to load tickets. Please try again.",
       );
       setTickets([]);
     } finally {
@@ -135,11 +134,19 @@ const Dashboard = () => {
   }, [currentPage, debouncedSearch, statusFilter, priorityFilter]);
 
   useEffect(() => {
-    fetchTickets();
+    const timer = setTimeout(() => {
+      fetchTickets();
+    }, 0);
+
+    return () => clearTimeout(timer);
   }, [fetchTickets, refreshKey]);
 
   useEffect(() => {
-    fetchStats().catch(() => {});
+    const timer = setTimeout(() => {
+      fetchStats().catch(() => {});
+    }, 0);
+
+    return () => clearTimeout(timer);
   }, [fetchStats, refreshKey]);
 
   const handleRefresh = () => {
@@ -169,15 +176,13 @@ const Dashboard = () => {
 
       if (sortOption === "priority-high") {
         return (
-          (priorityOrder[b.priority] || 0) -
-          (priorityOrder[a.priority] || 0)
+          (priorityOrder[b.priority] || 0) - (priorityOrder[a.priority] || 0)
         );
       }
 
       if (sortOption === "priority-low") {
         return (
-          (priorityOrder[a.priority] || 0) -
-          (priorityOrder[b.priority] || 0)
+          (priorityOrder[a.priority] || 0) - (priorityOrder[b.priority] || 0)
         );
       }
 
@@ -218,13 +223,13 @@ const Dashboard = () => {
     },
   ];
 
-  const hasActiveFilters =
-    Boolean(searchTerm || statusFilter || priorityFilter);
+  const hasActiveFilters = Boolean(
+    searchTerm || statusFilter || priorityFilter,
+  );
 
   return (
     <main className="min-h-screen bg-background px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
       <div className="mx-auto max-w-7xl space-y-8">
-
         {/* Dashboard Header */}
         <section className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
           <div>
@@ -286,7 +291,9 @@ const Dashboard = () => {
                     </p>
                   </div>
 
-                  <div className={`rounded-xl p-3 transition-transform duration-200 group-hover:scale-105 ${card.iconStyle}`}>
+                  <div
+                    className={`rounded-xl p-3 transition-transform duration-200 group-hover:scale-105 ${card.iconStyle}`}
+                  >
                     <Icon size={22} />
                   </div>
                 </div>
@@ -303,7 +310,6 @@ const Dashboard = () => {
 
         {/* Ticket Management */}
         <section className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
-
           {/* Section Heading */}
           <div className="flex flex-col justify-between gap-3 border-b border-border px-5 py-5 sm:flex-row sm:items-center sm:px-6">
             <div>

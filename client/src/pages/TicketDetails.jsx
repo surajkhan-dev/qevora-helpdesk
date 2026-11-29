@@ -88,9 +88,7 @@ const InfoCard = ({ icon: Icon, label, value, accent = "teal" }) => {
         </div>
 
         <div className="min-w-0">
-          <p className="text-[13px] font-semibold text-slate-600">
-            {label}
-          </p>
+          <p className="text-[13px] font-semibold text-slate-600">{label}</p>
           <p className="mt-1 break-words text-sm font-bold text-slate-950">
             {value}
           </p>
@@ -125,7 +123,7 @@ const TicketDetails = () => {
       setTicket(null);
       setError(
         err.response?.data?.message ||
-          "Unable to load ticket details. Please try again."
+          "Unable to load ticket details. Please try again.",
       );
     } finally {
       setLoading(false);
@@ -133,7 +131,11 @@ const TicketDetails = () => {
   }, [id]);
 
   useEffect(() => {
-    fetchTicket();
+    const timer = setTimeout(() => {
+      fetchTicket();
+    }, 0);
+
+    return () => clearTimeout(timer);
   }, [fetchTicket]);
 
   // Check whether the logged-in customer owns this ticket.
@@ -174,7 +176,7 @@ const TicketDetails = () => {
     } catch (err) {
       setError(
         err.response?.data?.message ||
-          "Unable to update ticket status. Please try again."
+          "Unable to update ticket status. Please try again.",
       );
     } finally {
       setSaving(false);
@@ -185,7 +187,7 @@ const TicketDetails = () => {
     if (!ticket || !canManageTicket || saving || deleting) return;
 
     const confirmed = window.confirm(
-      "Are you sure you want to permanently delete this ticket?"
+      "Are you sure you want to permanently delete this ticket?",
     );
 
     if (!confirmed) return;
@@ -199,7 +201,7 @@ const TicketDetails = () => {
     } catch (err) {
       setError(
         err.response?.data?.message ||
-          "Unable to delete ticket. Please try again."
+          "Unable to delete ticket. Please try again.",
       );
       setDeleting(false);
     }
@@ -284,9 +286,7 @@ const TicketDetails = () => {
     updatedTimestamp > createdTimestamp + 1000;
 
   const creatorName =
-    ticket.createdBy?.name ||
-    ticket.createdBy?.email ||
-    "Ticket requester";
+    ticket.createdBy?.name || ticket.createdBy?.email || "Ticket requester";
 
   const statusColor =
     statusStyles[ticket.status] ||
@@ -709,9 +709,7 @@ const TicketDetails = () => {
                 <ShieldCheck size={21} />
               </div>
 
-              <h2 className="mt-4 text-lg font-extrabold">
-                Need assistance?
-              </h2>
+              <h2 className="mt-4 text-lg font-extrabold">Need assistance?</h2>
 
               <p className="mt-2 text-sm leading-6 text-slate-200">
                 Keep your ticket information updated and use its ID when

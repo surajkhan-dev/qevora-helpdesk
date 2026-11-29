@@ -36,7 +36,7 @@ export const AuthProvider = ({ children }) => {
         });
 
         setUser(response.data.data);
-      } catch (error) {
+      } catch {
         localStorage.removeItem("qevora_token");
         setToken(null);
         setUser(null);
@@ -117,7 +117,7 @@ export const AuthProvider = ({ children }) => {
   );
 };
 
-// Custom Auth Hook
+// eslint-disable-next-line react-refresh/only-export-components
 export const useAuth = () => {
   const context = useContext(AuthContext);
 

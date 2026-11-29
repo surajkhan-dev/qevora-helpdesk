@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
@@ -16,17 +15,9 @@ import {
   Clock3,
 } from "lucide-react";
 
-import {
-  getTicketById,
-  updateTicket,
-} from "../services/ticketService";
+import { getTicketById, updateTicket } from "../services/ticketService";
 
-const categories = [
-  "Technical Support",
-  "Billing",
-  "Account Issues",
-  "Other",
-];
+const categories = ["Technical Support", "Billing", "Account Issues", "Other"];
 
 const priorities = [
   { value: "Low", description: "General request" },
@@ -37,8 +28,7 @@ const priorities = [
 const inputClass =
   "w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3 text-sm text-slate-800 outline-none transition-all placeholder:text-slate-400 hover:border-slate-300 focus:border-[#2DD4BF] focus:bg-white focus:ring-4 focus:ring-[#2DD4BF]/10 disabled:cursor-not-allowed disabled:opacity-60";
 
-const labelClass =
-  "mb-2.5 block text-sm font-semibold text-[#14213D]";
+const labelClass = "mb-2.5 block text-sm font-semibold text-[#14213D]";
 
 const formatDate = (date) => {
   if (!date) return "Unavailable";
@@ -92,7 +82,7 @@ const EditTicket = () => {
       setTicket(null);
       setLoadError(
         error.response?.data?.message ||
-          "Unable to load ticket information. Please try again."
+          "Unable to load ticket information. Please try again.",
       );
     } finally {
       setLoading(false);
@@ -100,7 +90,11 @@ const EditTicket = () => {
   }, [id]);
 
   useEffect(() => {
-    fetchTicket();
+    const timer = setTimeout(() => {
+      fetchTicket();
+    }, 0);
+
+    return () => clearTimeout(timer);
   }, [fetchTicket]);
 
   const handleSubmit = async (e) => {
@@ -112,11 +106,9 @@ const EditTicket = () => {
     const newErrors = {};
 
     if (trimmedSubject.length < 5) {
-      newErrors.subject =
-        "Subject must contain at least 5 characters.";
+      newErrors.subject = "Subject must contain at least 5 characters.";
     } else if (trimmedSubject.length > 100) {
-      newErrors.subject =
-        "Subject cannot exceed 100 characters.";
+      newErrors.subject = "Subject cannot exceed 100 characters.";
     }
 
     if (!categories.includes(category)) {
@@ -131,8 +123,7 @@ const EditTicket = () => {
       newErrors.description =
         "Description must contain at least 10 characters.";
     } else if (trimmedDescription.length > 1000) {
-      newErrors.description =
-        "Description cannot exceed 1000 characters.";
+      newErrors.description = "Description cannot exceed 1000 characters.";
     }
 
     setErrors(newErrors);
@@ -159,7 +150,7 @@ const EditTicket = () => {
     } catch (error) {
       setSaveError(
         error.response?.data?.message ||
-          "Unable to update ticket. Please try again."
+          "Unable to update ticket. Please try again.",
       );
     } finally {
       setSaving(false);
@@ -222,7 +213,6 @@ const EditTicket = () => {
   return (
     <main className="min-h-screen bg-[#F5F7FA] px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
       <div className="mx-auto max-w-6xl">
-
         {/* Navigation */}
         <Link
           to={`/ticket/${id}`}
@@ -267,7 +257,6 @@ const EditTicket = () => {
 
         {/* Main Content */}
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
-
           {/* Edit Form */}
           <form
             onSubmit={handleSubmit}
@@ -291,7 +280,6 @@ const EditTicket = () => {
             </div>
 
             <div className="space-y-6 p-5 sm:p-8">
-
               {/* Subject */}
               <div>
                 <label htmlFor="subject" className={labelClass}>
@@ -322,9 +310,7 @@ const EditTicket = () => {
 
                 <div className="mt-2 flex justify-between gap-3">
                   {errors.subject ? (
-                    <p className="text-xs text-red-600">
-                      {errors.subject}
-                    </p>
+                    <p className="text-xs text-red-600">{errors.subject}</p>
                   ) : (
                     <p className="text-xs text-slate-400">
                       Minimum 5 characters
@@ -445,9 +431,7 @@ const EditTicket = () => {
 
                 <div className="mt-2 flex justify-between gap-3">
                   {errors.description ? (
-                    <p className="text-xs text-red-600">
-                      {errors.description}
-                    </p>
+                    <p className="text-xs text-red-600">{errors.description}</p>
                   ) : (
                     <p className="text-xs text-slate-400">
                       Minimum 10 characters
@@ -503,7 +487,6 @@ const EditTicket = () => {
 
           {/* Sidebar */}
           <aside className="space-y-5">
-
             {/* Current Ticket Status */}
             <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
               <div className="mb-5 flex items-center gap-3">
@@ -512,12 +495,8 @@ const EditTicket = () => {
                 </div>
 
                 <div>
-                  <h3 className="font-bold text-[#14213D]">
-                    Current Status
-                  </h3>
-                  <p className="text-xs text-slate-500">
-                    Ticket progress
-                  </p>
+                  <h3 className="font-bold text-[#14213D]">Current Status</h3>
+                  <p className="text-xs text-slate-500">Ticket progress</p>
                 </div>
               </div>
 
@@ -526,15 +505,14 @@ const EditTicket = () => {
               </span>
 
               <p className="mt-4 text-xs leading-5 text-slate-500">
-                Ticket status is managed separately by the support administrator.
+                Ticket status is managed separately by the support
+                administrator.
               </p>
             </div>
 
             {/* Ticket Details */}
             <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
-              <h3 className="font-bold text-[#14213D]">
-                Ticket Information
-              </h3>
+              <h3 className="font-bold text-[#14213D]">Ticket Information</h3>
 
               <div className="mt-5 space-y-4">
                 <div className="flex items-start gap-3">
@@ -581,12 +559,12 @@ const EditTicket = () => {
                     Secure Ticket Management
                   </h3>
                   <p className="mt-2 text-xs leading-5 text-slate-600">
-                    Your changes are saved to your support ticket through the secure account session.
+                    Your changes are saved to your support ticket through the
+                    secure account session.
                   </p>
                 </div>
               </div>
             </div>
-
           </aside>
         </div>
 

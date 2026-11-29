@@ -27,9 +27,7 @@ const Profile = () => {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
-  useEffect(() => {
-    setName(user?.name || "");
-  }, [user?.name]);
+ 
 
   const handleEdit = () => {
     setName(user?.name || "");
