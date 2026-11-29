@@ -9,6 +9,8 @@ import {
 
 import Home from "./pages/Home";
 import About from "./pages/About";
+import Contact from "./pages/Contact";
+import Careers from "./pages/Careers";
 import MainLayout from "./layouts/MainLayout";
 
 import Login from "./pages/Login";
@@ -70,6 +72,8 @@ const App = () => {
         {/* Public Routes */}
         <Route path="/" element={<Home />} />
         <Route path="/about" element={<About />} />
+        <Route path="/contact" element={<Contact />} />
+        <Route path="/careers" element={<Careers />} />
 
         {/* Password Recovery Routes */}
         <Route
