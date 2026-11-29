@@ -1,4 +1,6 @@
 
+import { useEffect } from "react";
+
 import {
   Route,
   Routes,
@@ -25,6 +27,33 @@ import EditTicket from "./pages/EditTicket";
 import Profile from "./pages/Profile";
 
 import { useAuth } from "./context/AuthContext";
+
+// Scroll to page top or the requested section
+const ScrollToHash = () => {
+  const { pathname, hash } = useLocation();
+
+  useEffect(() => {
+    if (!hash) {
+      window.scrollTo({
+        top: 0,
+        behavior: "auto",
+      });
+
+      return;
+    }
+
+    const elementId = decodeURIComponent(hash.slice(1));
+
+    requestAnimationFrame(() => {
+      document.getElementById(elementId)?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    });
+  }, [pathname, hash]);
+
+  return null;
+};
 
 // Protected Routes
 const ProtectedRoute = () => {
@@ -65,53 +94,58 @@ const GuestRoute = () => {
   );
 };
 
+// Main App
 const App = () => {
   return (
-    <Routes>
-      <Route element={<MainLayout />}>
-        {/* Public Routes */}
-        <Route path="/" element={<Home />} />
-        <Route path="/about" element={<About />} />
-        <Route path="/contact" element={<Contact />} />
-        <Route path="/careers" element={<Careers />} />
+    <>
+      <ScrollToHash />
 
-        {/* Password Recovery Routes */}
-        <Route
-          path="/forgot-password"
-          element={<ForgotPassword />}
-        />
+      <Routes>
+        <Route element={<MainLayout />}>
+          {/* Public Routes */}
+          <Route path="/" element={<Home />} />
+          <Route path="/about" element={<About />} />
+          <Route path="/contact" element={<Contact />} />
+          <Route path="/careers" element={<Careers />} />
 
-        <Route
-          path="/reset-password/:token"
-          element={<ResetPassword />}
-        />
+          {/* Password Recovery Routes */}
+          <Route
+            path="/forgot-password"
+            element={<ForgotPassword />}
+          />
 
-        {/* Guest Only Routes */}
-        <Route element={<GuestRoute />}>
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
+          <Route
+            path="/reset-password/:token"
+            element={<ResetPassword />}
+          />
+
+          {/* Guest Only Routes */}
+          <Route element={<GuestRoute />}>
+            <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
+          </Route>
+
+          {/* Protected Routes */}
+          <Route element={<ProtectedRoute />}>
+            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/create-ticket" element={<CreateTicket />} />
+            <Route path="/ticket/:id" element={<TicketDetails />} />
+            <Route path="/profile" element={<Profile />} />
+          </Route>
         </Route>
 
-        {/* Protected Routes */}
+        {/* Protected Edit Route */}
         <Route element={<ProtectedRoute />}>
-          <Route path="/dashboard" element={<Dashboard />} />
-          <Route path="/create-ticket" element={<CreateTicket />} />
-          <Route path="/ticket/:id" element={<TicketDetails />} />
-          <Route path="/profile" element={<Profile />} />
+          <Route path="/ticket/:id/edit" element={<EditTicket />} />
         </Route>
-      </Route>
 
-      {/* Protected Edit Route */}
-      <Route element={<ProtectedRoute />}>
-        <Route path="/ticket/:id/edit" element={<EditTicket />} />
-      </Route>
-
-      {/* 404 Route */}
-      <Route
-        path="*"
-        element={<h1>404 - Page Not Found</h1>}
-      />
-    </Routes>
+        {/* 404 Route */}
+        <Route
+          path="*"
+          element={<h1>404 - Page Not Found</h1>}
+        />
+      </Routes>
+    </>
   );
 };
 

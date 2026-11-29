@@ -264,7 +264,7 @@ const Home = () => {
       </section>
 
       {/* FEATURES SECTION */}
-      <section className="bg-white px-4 py-20 sm:px-6 md:py-24 lg:px-8">
+      <section  id="features" className="bg-white px-4 py-20 sm:px-6 md:py-24 lg:px-8">
         <div className="mx-auto max-w-6xl">
           <div className="mx-auto max-w-2xl text-center">
             <span className="text-xs font-bold uppercase tracking-widest text-indigo-600">
