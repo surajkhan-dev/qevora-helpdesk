@@ -32,7 +32,8 @@ const priorities = [
 const inputClass =
   "w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3 text-sm text-slate-800 outline-none transition-all placeholder:text-slate-400 hover:border-slate-300 focus:border-[#2DD4BF] focus:bg-white focus:ring-4 focus:ring-[#2DD4BF]/10";
 
-const labelClass = "mb-2.5 block text-sm font-semibold text-[#14213D]";
+const labelClass =
+  "mb-2.5 block text-sm font-semibold text-[#14213D]";
 
 const CreateTicket = () => {
   const navigate = useNavigate();
@@ -48,22 +49,26 @@ const CreateTicket = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    if (loading) return;
+
     const trimmedSubject = subject.trim();
     const trimmedDescription = description.trim();
 
     const newErrors = {};
 
     if (trimmedSubject.length < 5) {
-      newErrors.subject = "Subject must contain at least 5 characters.";
+      newErrors.subject =
+        "Subject must contain at least 5 characters.";
     } else if (trimmedSubject.length > 100) {
-      newErrors.subject = "Subject cannot exceed 100 characters.";
+      newErrors.subject =
+        "Subject cannot exceed 100 characters.";
     }
 
-    if (!category) {
-      newErrors.category = "Please select a category.";
+    if (!categories.includes(category)) {
+      newErrors.category = "Please select a valid category.";
     }
 
-    if (!["Low", "Medium", "High"].includes(priority)) {
+    if (!priorities.some((item) => item.value === priority)) {
       newErrors.priority = "Please select a valid priority.";
     }
 
@@ -89,8 +94,10 @@ const CreateTicket = () => {
 
     try {
       setLoading(true);
+
       await createTicket(ticketData);
-      navigate("/dashboard");
+
+      navigate("/dashboard", { replace: true });
     } catch (error) {
       setSaveError(
         error.response?.data?.message ||
@@ -105,7 +112,6 @@ const CreateTicket = () => {
     <main className="min-h-screen bg-[#F5F7FA] px-4 py-8 sm:px-6 lg:py-10">
       <div className="mx-auto max-w-6xl">
 
-        {/* Back navigation */}
         <Link
           to="/dashboard"
           className="mb-7 inline-flex items-center gap-2 text-sm font-semibold text-slate-500 transition hover:text-[#14213D]"
@@ -114,7 +120,6 @@ const CreateTicket = () => {
           Back to Dashboard
         </Link>
 
-        {/* Page heading */}
         <div className="relative mb-8 overflow-hidden rounded-2xl bg-[#14213D] px-6 py-8 shadow-lg shadow-[#14213D]/10 sm:px-9 sm:py-10">
           <div className="pointer-events-none absolute -right-12 -top-24 h-64 w-64 rounded-full border-[35px] border-white/[0.04]" />
           <div className="pointer-events-none absolute -bottom-28 right-40 h-56 w-56 rounded-full border-[28px] border-[#2DD4BF]/[0.08]" />
@@ -142,10 +147,8 @@ const CreateTicket = () => {
           </div>
         </div>
 
-        {/* Main content */}
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
 
-          {/* Ticket form */}
           <form
             onSubmit={handleSubmit}
             className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm"
@@ -169,7 +172,6 @@ const CreateTicket = () => {
 
             <div className="space-y-6 p-5 sm:p-8">
 
-              {/* Subject */}
               <div>
                 <label htmlFor="subject" className={labelClass}>
                   Subject <span className="text-red-500">*</span>
@@ -184,7 +186,10 @@ const CreateTicket = () => {
                   value={subject}
                   onChange={(e) => {
                     setSubject(e.target.value);
-                    setErrors((prev) => ({ ...prev, subject: "" }));
+                    setErrors((prev) => ({
+                      ...prev,
+                      subject: "",
+                    }));
                   }}
                   placeholder="Briefly describe your issue"
                   aria-invalid={Boolean(errors.subject)}
@@ -198,10 +203,7 @@ const CreateTicket = () => {
 
                 <div className="mt-2 flex justify-between gap-3">
                   {errors.subject ? (
-                    <p
-                      id="subject-error"
-                      className="text-xs text-red-600"
-                    >
+                    <p id="subject-error" className="text-xs text-red-600">
                       {errors.subject}
                     </p>
                   ) : (
@@ -216,7 +218,6 @@ const CreateTicket = () => {
                 </div>
               </div>
 
-              {/* Category and priority */}
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                 <div>
                   <label htmlFor="category" className={labelClass}>
@@ -283,16 +284,9 @@ const CreateTicket = () => {
                       </option>
                     ))}
                   </select>
-
-                  {errors.priority && (
-                    <p className="mt-2 text-xs text-red-600">
-                      {errors.priority}
-                    </p>
-                  )}
                 </div>
               </div>
 
-              {/* Description */}
               <div>
                 <label htmlFor="description" className={labelClass}>
                   Description <span className="text-red-500">*</span>
@@ -338,21 +332,16 @@ const CreateTicket = () => {
                 </div>
               </div>
 
-              {/* API error */}
               {saveError && (
                 <div
                   role="alert"
                   className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
                 >
-                  <AlertCircle
-                    size={19}
-                    className="mt-0.5 shrink-0"
-                  />
+                  <AlertCircle size={19} className="mt-0.5 shrink-0" />
                   <p>{saveError}</p>
                 </div>
               )}
 
-              {/* Form actions */}
               <div className="flex flex-col-reverse gap-3 border-t border-slate-100 pt-6 sm:flex-row sm:justify-end">
                 <Link
                   to="/dashboard"
@@ -368,10 +357,7 @@ const CreateTicket = () => {
                 >
                   {loading ? (
                     <>
-                      <LoaderCircle
-                        size={17}
-                        className="animate-spin"
-                      />
+                      <LoaderCircle size={17} className="animate-spin" />
                       Creating Ticket...
                     </>
                   ) : (
@@ -385,10 +371,7 @@ const CreateTicket = () => {
             </div>
           </form>
 
-          {/* Information sidebar */}
           <aside className="space-y-5">
-
-            {/* Process card */}
             <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
               <div className="mb-5 flex items-center gap-3">
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#2DD4BF]/10 text-teal-700">
@@ -450,7 +433,6 @@ const CreateTicket = () => {
               </div>
             </div>
 
-            {/* Security card */}
             <div className="rounded-2xl border border-[#2DD4BF]/20 bg-[#E9FBF8] p-5">
               <div className="flex items-start gap-3">
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-teal-700 shadow-sm">
@@ -468,7 +450,6 @@ const CreateTicket = () => {
                 </div>
               </div>
             </div>
-
           </aside>
         </div>
 
